@@ -203,29 +203,29 @@ object OverlayModel {
     fun sections(f: OverlayFacts): List<OverlaySection> = OverlaySection.values().filter { items(it, f).isNotEmpty() }
 
     fun title(s: OverlaySection, f: OverlayFacts = OverlayFacts()): String = when (s) {
-        OverlaySection.GAME -> tr("Game", "Игра", "Гра")
-        OverlaySection.PICTURE -> tr("Picture", "Изображение", "Зображення")
-        OverlaySection.PERFORMANCE -> tr("Performance", "Производительность", "Продуктивність")
-        OverlaySection.CONTROLS -> tr("Controls", "Управление", "Керування")
-        OverlaySection.GAME_GRAPHICS -> if (GameProfiles.graphicsPageIsProfile(f.profileId)) tr("Game profile", "Профиль игры", "Профіль гри")
-            else tr("Game graphics", "Графика игры", "Графіка гри")
-        OverlaySection.DEBUG -> tr("Debug", "Отладка", "Налагодження")
+        OverlaySection.GAME -> tr("Game", "Игра", "Гра", "游戏")
+        OverlaySection.PICTURE -> tr("Picture", "Изображение", "Зображення", "画面")
+        OverlaySection.PERFORMANCE -> tr("Performance", "Производительность", "Продуктивність", "性能")
+        OverlaySection.CONTROLS -> tr("Controls", "Управление", "Керування", "控制")
+        OverlaySection.GAME_GRAPHICS -> if (GameProfiles.graphicsPageIsProfile(f.profileId)) tr("Game profile", "Профиль игры", "Профіль гри", "游戏配置方案")
+            else tr("Game graphics", "Графика игры", "Графіка гри", "游戏图形")
+        OverlaySection.DEBUG -> tr("Debug", "Отладка", "Налагодження", "调试")
     }
 
     /** The name under a section's icon on the rail: one short word. */
     fun railTitle(s: OverlaySection, f: OverlayFacts = OverlayFacts()): String = when (s) {
-        OverlaySection.PICTURE -> tr("Picture", "Картинка", "Картинка")
-        OverlaySection.PERFORMANCE -> tr("Speed", "Скорость", "Швидкість")
-        OverlaySection.GAME_GRAPHICS -> if (GameProfiles.graphicsPageIsProfile(f.profileId)) tr("Profile", "Профиль", "Профіль")
-            else tr("Graphics", "Графика", "Графіка")
+        OverlaySection.PICTURE -> tr("Picture", "Картинка", "Картинка", "画面")
+        OverlaySection.PERFORMANCE -> tr("Speed", "Скорость", "Швидкість", "性能")
+        OverlaySection.GAME_GRAPHICS -> if (GameProfiles.graphicsPageIsProfile(f.profileId)) tr("Profile", "Профиль", "Профіль", "配置方案")
+            else tr("Graphics", "Графика", "Графіка", "图形")
         else -> title(s)
     }
 
     /** The mark on a block whose change does not (or may not) take effect while the game runs; "" = it does. */
     fun applyLabel(a: OverlayApply): String = when (a) {
         OverlayApply.LIVE -> ""
-        OverlayApply.MAYBE_NEXT_START -> tr("may need a restart", "может потребовать перезапуска", "може знадобитися перезапуск")
-        OverlayApply.NEXT_START -> tr("after a restart", "после перезапуска", "після перезапуску")
+        OverlayApply.MAYBE_NEXT_START -> tr("may need a restart", "может потребовать перезапуска", "може знадобитися перезапуск", "可能需要重启")
+        OverlayApply.NEXT_START -> tr("after a restart", "после перезапуска", "після перезапуску", "重启后生效")
     }
 
     /**
@@ -240,16 +240,16 @@ object OverlayModel {
         val frame = "$fw×$fh"
         val shown = when {
             by != 0 -> (if (by == 1) "FSR 1" else "SGSR 1") + " → $sw×$sh"
-            sw > fw || sh > fh -> tr("plain stretching → $sw×$sh", "простое растягивание → $sw×$sh", "просте розтягування → $sw×$sh")
-            else -> tr("stretched by the phone", "растягивает телефон", "розтягує телефон")
+            sw > fw || sh > fh -> tr("plain stretching → $sw×$sh", "простое растягивание → $sw×$sh", "просте розтягування → $sw×$sh", "普通拉伸 → $sw×$sh")
+            else -> tr("stretched by the phone", "растягивает телефон", "розтягує телефон", "由手机拉伸")
         }
-        val now = tr("Now: ", "Сейчас: ", "Зараз: ")
-        if (cw <= 0 || ch <= 0) return now + tr("frame", "кадр", "кадр") + " $frame, $shown."
-        val scene = now + tr("scene", "сцена", "сцена") + " $cw×$ch, " + tr("frame", "кадр", "кадр") + " $frame, $shown."
+        val now = tr("Now: ", "Сейчас: ", "Зараз: ", "当前：")
+        if (cw <= 0 || ch <= 0) return now + tr("frame", "кадр", "кадр", "帧") + " $frame, $shown."
+        val scene = now + tr("scene", "сцена", "сцена", "场景") + " $cw×$ch, " + tr("frame", "кадр", "кадр", "帧") + " $frame, $shown."
         if (cw * 50L >= fw * 49L) return scene
         return scene + " " + tr("The game itself draws the scene smaller: its dynamic resolution or its own upscaler.",
             "Сцену уменьшает сама игра: её динамическое разрешение или её апскейлер.",
-            "Сцену зменшує сама гра: її динамічна роздільність або її апскейлер.")
+            "Сцену зменшує сама гра: її динамічна роздільність або її апскейлер.", "游戏自身以较低分辨率绘制场景：其动态分辨率或自带升频器。")
     }
 
     /** "1920×1080 (16:9)" for the run's render size; the aspect is named when it is a common one. */

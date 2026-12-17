@@ -40,16 +40,16 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
 
     /** Adds the block to [panel]: its caption, which file it is, the buttons, a line on what the log holds. */
     fun build(panel: LinearLayout) {
-        panel.addView(ui.label(tr("Launcher log", "Лог лаунчера", "Лог лаунчера"), top = 0))
+        panel.addView(ui.label(tr("Launcher log", "Лог лаунчера", "Лог лаунчера", "启动器日志"), top = 0))
         meta = ui.body("", Ui.MUTED, 12.5f).apply { setPadding(0, 0, 0, 0) }
         panel.addView(meta)
         panel.addView(ui.row(
-            ui.ghost(tr("Share", "Поделиться", "Поділитися"), Ui.ACCENT) { share() },
-            ui.ghost(tr("To Downloads", "В Загрузки", "У Завантаження")) { export() },
+            ui.ghost(tr("Share", "Поделиться", "Поділитися", "分享"), Ui.ACCENT) { share() },
+            ui.ghost(tr("To Downloads", "В Загрузки", "У Завантаження", "保存到“下载”")) { export() },
         ))
         panel.addView(ui.row(
-            ui.ghost(tr("All logs", "Все логи", "Усі логи")) { choose() },
-            ui.ghost(tr("Copy", "Копировать", "Копіювати")) { copyTail() },
+            ui.ghost(tr("All logs", "Все логи", "Усі логи", "所有日志")) { choose() },
+            ui.ghost(tr("Copy", "Копировать", "Копіювати", "复制")) { copyTail() },
             gap = 6,
         ))
         panel.addView(ui.body(tr("What the launcher itself writes: the stores, downloads and installations, the drives it found. " +
@@ -60,7 +60,7 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
                 "игры — на вкладке «Логи» этой игры.",
             "Те, що пише сам лаунчер: магазини, завантаження і встановлення, знайдені накопичувачі. Один файл на день, " +
                 "зберігаються останні сім днів. Додавайте його до повідомлення про проблему із завантаженням, магазином чи " +
-                "накопичувачем; лог самої гри — на вкладці «Логи» цієї гри."), Ui.DIM, 12f))
+                "накопичувачем; лог самої гри — на вкладці «Логи» цієї гри.", "启动器自身写入的内容：商店、下载与安装、检测到的驱动器。每天一个文件，保留最近七天。反馈下载、商店或驱动器问题时请附上该日志；游戏自身的日志在该游戏的“日志”页面中。"), Ui.DIM, 12f))
         refresh()
     }
 
@@ -68,13 +68,13 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
     fun refresh() {
         val view = meta ?: return
         val f = current()
-        view.text = if (f == null) tr("Nothing written yet.", "Пока ничего не записано.", "Поки нічого не записано.")
+        view.text = if (f == null) tr("Nothing written yet.", "Пока ничего не записано.", "Поки нічого не записано.", "尚未写入任何内容。")
             else "${f.name} · ${sizeText(f.length())}"
     }
 
     private fun none() {
         Toast.makeText(activity, tr("The launcher has written no log yet", "Лаунчер ещё не записал ни одного лога",
-            "Лаунчер ще не записав жодного лога"), Toast.LENGTH_SHORT).show()
+            "Лаунчер ще не записав жодного лога", "启动器尚未写入日志"), Toast.LENGTH_SHORT).show()
     }
 
     private fun share() {
@@ -86,9 +86,9 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         runCatching {
-            activity.startActivity(Intent.createChooser(send, tr("Send log ${f.name}", "Отправить лог ${f.name}", "Надіслати лог ${f.name}")))
+            activity.startActivity(Intent.createChooser(send, tr("Send log ${f.name}", "Отправить лог ${f.name}", "Надіслати лог ${f.name}", "发送日志 ${f.name}")))
         }.onFailure {
-            Toast.makeText(activity, tr("No app can take the file", "Нет приложения, которое примет файл", "Немає застосунку, який прийме файл"),
+            Toast.makeText(activity, tr("No app can take the file", "Нет приложения, которое примет файл", "Немає застосунку, який прийме файл", "没有应用可以接收该文件"),
                 Toast.LENGTH_LONG).show()
         }
     }
@@ -108,8 +108,8 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
                 app.contentResolver.openOutputStream(uri)?.use { out -> f.inputStream().use { it.copyTo(out) } } != null
             }.getOrDefault(false)
             activity.runOnUiThread {
-                Toast.makeText(app, if (ok) tr("Log saved: ${f.name}", "Лог сохранён: ${f.name}", "Лог збережено: ${f.name}")
-                    else tr("Could not write the file", "Не удалось записать файл", "Не вдалося записати файл"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, if (ok) tr("Log saved: ${f.name}", "Лог сохранён: ${f.name}", "Лог збережено: ${f.name}", "日志已保存：${f.name}")
+                    else tr("Could not write the file", "Не удалось записать файл", "Не вдалося записати файл", "无法写入文件"), Toast.LENGTH_SHORT).show()
             }
         }, "mlr-launcher-log-export").start()
     }
@@ -118,7 +118,7 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
         val files = StoreLog.files(activity)
         if (files.isEmpty()) return none()
         AlertDialog.Builder(activity)
-            .setTitle(tr("Choose a log file", "Выберите лог-файл", "Виберіть лог-файл"))
+            .setTitle(tr("Choose a log file", "Выберите лог-файл", "Виберіть лог-файл", "选择日志文件"))
             .setItems(files.map { "${it.name} (${sizeText(it.length())})" }.toTypedArray()) { _, which ->
                 selected = files[which]
                 refresh()
@@ -142,13 +142,13 @@ class LauncherLogUi(private val activity: Activity, private val ui: UiKit, priva
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 if (!ok || tail.isEmpty()) {
-                    Toast.makeText(activity, tr("The log could not be read", "Не удалось прочитать лог", "Не вдалося прочитати лог"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, tr("The log could not be read", "Не удалось прочитать лог", "Не вдалося прочитати лог", "无法读取日志"), Toast.LENGTH_SHORT).show()
                     return@runOnUiThread
                 }
                 val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("Machlator launcher log", tail.joinToString("\n")))
                 Toast.makeText(activity, tr("Log tail copied (${tail.size} lines)", "Хвост лога скопирован (строк: ${tail.size})",
-                    "Хвіст лога скопійовано (рядків: ${tail.size})"), Toast.LENGTH_SHORT).show()
+                    "Хвіст лога скопійовано (рядків: ${tail.size})", "已复制日志末尾（${tail.size} 行）"), Toast.LENGTH_SHORT).show()
             }
         }, "mlr-launcher-log-copy").start()
     }

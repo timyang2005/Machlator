@@ -234,7 +234,7 @@ class LiveSettings {
         if (screenRate == SCREEN_RATE_60 || frameGen != 0 || panelHz < 60f) 60f else Math.round(panelHz).toFloat()
 
     /** "off" or "30 fps". */
-    fun fpsLimitLabel(): String = if (fpsLimit == 0) tr("off", "выкл", "вимк") else "$fpsLimit fps"
+    fun fpsLimitLabel(): String = if (fpsLimit == 0) tr("off", "выкл", "вимк", "关") else "$fpsLimit fps"
 
     /** The mask to hand to the kernel: the chosen cores, or all of them when nothing is restricted. */
     fun effectiveCpuMask(): Long = if (cpuMask == 0L) allCoresMask() else cpuMask
@@ -250,9 +250,9 @@ class LiveSettings {
     }
 
     fun cpuSummary(): String =
-        if (cpuMask == 0L) tr("all $CPU_COUNT", "все $CPU_COUNT", "усі $CPU_COUNT")
+        if (cpuMask == 0L) tr("all $CPU_COUNT", "все $CPU_COUNT", "усі $CPU_COUNT", "全部 $CPU_COUNT")
         else tr("${java.lang.Long.bitCount(cpuMask)} of $CPU_COUNT", "${java.lang.Long.bitCount(cpuMask)} из $CPU_COUNT",
-            "${java.lang.Long.bitCount(cpuMask)} із $CPU_COUNT")
+            "${java.lang.Long.bitCount(cpuMask)} із $CPU_COUNT", "${java.lang.Long.bitCount(cpuMask)} / $CPU_COUNT")
 
     /** The values as this object last read or wrote them: what differs from them now was changed here ([save]). */
     private var known = Properties()
@@ -364,22 +364,22 @@ class LiveSettings {
         // Label lists are getters: they follow the interface language (L10n).
         // HUD_FULL_LOG (the last log lines over the game) is no longer offered to the player (removed at the player's wish);
         // the shader warm-up run still shows them (GameActivity.hudMode).
-        val HUD_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), tr("Compact", "Компактный", "Компактний"), tr("Detailed", "Подробный", "Докладний"))
+        val HUD_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), tr("Compact", "Компактный", "Компактний", "紧凑"), tr("Detailed", "Подробный", "Докладний", "详细"))
         val HUD_SCALES = listOf(85, 100, 120, 140)
-        val HUD_SCALE_LABELS get() = listOf(tr("Small", "Мелкий", "Дрібний"), tr("Normal", "Обычный", "Звичайний"), tr("Large", "Крупный", "Великий"), tr("Huge", "Огромный",
-            "Величезний"))
+        val HUD_SCALE_LABELS get() = listOf(tr("Small", "Мелкий", "Дрібний", "小"), tr("Normal", "Обычный", "Звичайний", "标准"), tr("Large", "Крупный", "Великий", "大"), tr("Huge", "Огромный",
+            "Величезний", "特大"))
         const val PAD_SCALE_MIN = 60
         const val PAD_SCALE_MAX = 140
-        val HAPTIC_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), tr("Light", "Лёгкая", "Легка"), tr("Strong", "Сильная", "Сильна"))
-        val GYRO_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), tr("Marked buttons", "С кнопками", "З кнопками"), tr("Always", "Всегда", "Завжди"))
+        val HAPTIC_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), tr("Light", "Лёгкая", "Легка", "轻"), tr("Strong", "Сильная", "Сильна", "强"))
+        val GYRO_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), tr("Marked buttons", "С кнопками", "З кнопками", "标记的按钮"), tr("Always", "Всегда", "Завжди", "始终"))
         const val SCHEME_PAD = 0
         const val SCHEME_TOUCH = 1
-        val SCHEME_LABELS get() = listOf(tr("Gamepad", "Геймпад", "Геймпад"), tr("Touch", "Касания", "Дотики"))
+        val SCHEME_LABELS get() = listOf(tr("Gamepad", "Геймпад", "Геймпад", "手柄"), tr("Touch", "Касания", "Дотики", "触摸"))
         /** [pointerMouse] as the choice the settings show: 0 = touch, 1 = mouse. */
-        val POINTER_LABELS get() = listOf(tr("Touch", "Тач", "Тач"), tr("Mouse", "Мышь", "Миша"))
+        val POINTER_LABELS get() = listOf(tr("Touch", "Тач", "Тач", "触摸"), tr("Mouse", "Мышь", "Миша", "鼠标"))
         // The switch of Path of Exile's profile, in the panel and in the launcher.
         val OWN_GAMEPAD_TITLE get() = tr("The game's own gamepad controls", "Управление с геймпада от самой игры",
-            "Керування з геймпада від самої гри")
+            "Керування з геймпада від самої гри", "使用游戏自带的手柄控制")
         val OWN_GAMEPAD_TEXT get() = tr("Path of Exile has controls for a gamepad, but its Mac version does not offer them. On: the game " +
             "goes over to them at the first press, a mouse or a touch brings the usual ones back. The game's files are not " +
             "changed, only its program in memory. The game is online: you turn this on at your own risk.",
@@ -388,13 +388,13 @@ class LiveSettings {
                 "в памяти. Игра сетевая: включаете на свой риск.",
             "У Path of Exile є своє керування з геймпада, але версія для Mac його не пропонує. Увімкнено: гра переходить на " +
                 "нього з першого натискання, миша або дотик повертає звичайне. Файли гри не змінюються, лише її програма " +
-                "в пам'яті. Гра мережева: вмикаєте на свій ризик.")
+                "в пам'яті. Гра мережева: вмикаєте на свій ризик.", "Path of Exile 支持手柄操作，但其 Mac 版本未提供该功能。开启后，游戏在首次按键时会切换到手柄模式，使用鼠标或触摸则会恢复常规操作。不会修改游戏文件，只会改动内存中的程序。该游戏是在线游戏，开启此功能的风险由您自行承担。")
         val OWN_GAMEPAD_REFUSED get() = tr("This version of the game is different inside: its own gamepad controls cannot be turned on. The " +
             "gamepad works as a mouse and keys.",
             "Эта версия игры устроена иначе: её управление с геймпада включить нельзя. Геймпад работает как мышь и клавиши.",
-            "Ця версія гри влаштована інакше: її керування з геймпада ввімкнути не можна. Геймпад працює як миша й клавіші.")
+            "Ця версія гри влаштована інакше: її керування з геймпада ввімкнути не можна. Геймпад працює як миша й клавіші.", "此版本的游戏内部结构不同：无法开启其自带的手柄控制。手柄将模拟鼠标和按键。")
         // Unreal Engine 5 games, in the launcher (Game graphics): taken at the next start.
-        val NANITE_OFF_TITLE get() = tr("Without Nanite", "Без Nanite", "Без Nanite")
+        val NANITE_OFF_TITLE get() = tr("Without Nanite", "Без Nanite", "Без Nanite", "禁用 Nanite")
         val NANITE_OFF_TEXT get() = tr("Unreal Engine 5 draws most of the scene with Nanite: very detailed models drawn by compute " +
             "shaders, heavy for a phone. On: the game draws the simpler versions of the same models that its files keep " +
             "for computers without Nanite, through the usual path. Faster, but edges and far objects look coarser. Also " +
@@ -406,9 +406,9 @@ class LiveSettings {
             "Unreal Engine 5 малює більшу частину сцени через Nanite: дуже детальні моделі, які будують обчислювальні " +
                 "шейдери, — важко для телефона. Увімкнено: гра малює звичайним шляхом спрощені версії тих самих моделей, " +
                 "які її файли зберігають для комп'ютерів без Nanite. Швидше, але краї й далекі об'єкти грубіші. Допомагає " +
-                "і тоді, коли картинка лишається чорною. Діє з наступного запуску гри.")
+                "і тоді, коли картинка лишається чорною. Діє з наступного запуску гри.", "虚幻引擎 5 使用 Nanite 绘制大部分场景：由计算着色器绘制的极度精细模型，对手机负担很重。开启后，游戏会通过常规路径绘制其文件中为不支持 Nanite 的电脑保留的简化模型。速度更快，但边缘和远处物体会显得更粗糙。画面一直黑屏时也可用此选项排障。下次启动游戏时生效。")
         val PSO_PRECACHE_OFF_TITLE get() = tr("Without pipeline precaching", "Без предкомпиляции конвейеров",
-            "Без передкомпіляції конвеєрів")
+            "Без передкомпіляції конвеєрів", "禁用管线预缓存")
         val PSO_PRECACHE_OFF_TEXT get() = tr("At its start and while it loads a level, Unreal Engine 5 builds ahead of " +
             "time every graphics pipeline of its saved list and every one its objects might need: thousands of them, many " +
             "never drawn. They take the GPU driver's memory and make starts and level loads long and heavy (memory, heat). " +
@@ -423,7 +423,7 @@ class LiveSettings {
                 "збереженого списку й усі, які можуть знадобитися його об'єктам: тисячі, багато з них так і не " +
                 "малюються. Вони займають пам'ять драйвера й роблять запуск і завантаження довгими й важкими (пам'ять, " +
                 "нагрів). Увімкнено: конвеєр будується під час першого малювання — менше пам'яті й значно коротші " +
-                "завантаження, але нове на екрані може з'явитися з невеликою затримкою. Діє з наступного запуску гри.")
+                "завантаження, але нове на екрані може з'явитися з невеликою затримкою. Діє з наступного запуску гри.", "虚幻引擎 5 在启动和加载关卡时，会预先构建其保存列表中的每个图形管线以及其对象可能需要的所有管线：数以千计，其中很多从未被绘制。它们会占用 GPU 驱动内存，并让启动和关卡加载变得漫长且沉重（内存、发热）。开启后，管线会在首次绘制时再构建：内存占用更少，加载快得多，但新出现的画面内容可能延迟片刻。下次启动游戏时生效。")
         /**
          * The texture streaming pool (r.Streaming.PoolSize, MiB) an Unreal game gets with "Memory for the game": 0 = the
          * game's own. In proportion to the 1000 MiB of a desktop's "Epic" textures, as Cyberpunk's BLAS cache: 700 / 500 / 350.
@@ -447,11 +447,11 @@ class LiveSettings {
         const val LOOK_SENS_MIN = 20
         const val LOOK_SENS_MAX = 300
         val AUTO_HIDE_SECONDS = listOf(0, 3, 5, 10)
-        val AUTO_HIDE_LABELS get() = listOf(tr("Never", "Нет", "Ні"), tr("3 s", "3 с", "3 с"), tr("5 s", "5 с", "5 с"), tr("10 s", "10 с", "10 с"))
+        val AUTO_HIDE_LABELS get() = listOf(tr("Never", "Нет", "Ні", "从不"), tr("3 s", "3 с", "3 с", "3 秒"), tr("5 s", "5 с", "5 с", "5 秒"), tr("10 s", "10 с", "10 с", "10 秒"))
         val FRAME_GEN_VALUES = listOf(0, 2, 3)
-        val FRAME_GEN_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), "×2", "×3")
+        val FRAME_GEN_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), "×2", "×3")
         val FG_FLOW_VALUES = listOf(25, 50, 75, 100)
-        const val ASPECT_16_9 = ScreenShape.RATIO_16_9
+const val ASPECT_16_9 = ScreenShape.RATIO_16_9
         const val ASPECT_SCREEN = ScreenShape.SCREEN
         const val ASPECT_21_9 = ScreenShape.RATIO_21_9
         const val ASPECT_16_10 = ScreenShape.RATIO_16_10
@@ -460,7 +460,7 @@ class LiveSettings {
         val ASPECT_LABELS get() = ScreenShape.ORDER.map { aspectLabel(it) }
 
         fun aspectLabel(mode: Int): String = when (mode) {
-            ASPECT_SCREEN -> tr("Screen", "Экран", "Екран")
+            ASPECT_SCREEN -> tr("Screen", "Экран", "Екран", "屏幕")
             ASPECT_21_9 -> "21:9"
             ASPECT_16_10 -> "16:10"
             ASPECT_4_3 -> "4:3"
@@ -491,11 +491,11 @@ class LiveSettings {
         const val TURBO_OFF = 0
         const val TURBO_MAX_CLOCK = 1
         const val TURBO_KEEP_AWAKE = 2
-        val TURBO_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), tr("Max clock", "Макс. частота", "Макс. частота"), tr("Awake", "Не спать", "Не спати"))
+        val TURBO_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), tr("Max clock", "Макс. частота", "Макс. частота", "最高频率"), tr("Awake", "Не спать", "Не спати", "常醒"))
         /** What the launcher's status box and the HUD say for a GPU Turbo mode ("" = off). */
         fun turboLabel(mode: Int): String = when (mode) {
-            TURBO_MAX_CLOCK -> tr("Max clock", "Макс. частота", "Макс. частота")
-            TURBO_KEEP_AWAKE -> tr("Awake", "Не спать", "Не спати")
+            TURBO_MAX_CLOCK -> tr("Max clock", "Макс. частота", "Макс. частота", "最高频率")
+            TURBO_KEEP_AWAKE -> tr("Awake", "Не спать", "Не спати", "常醒")
             else -> ""
         }
         const val GAME_FG_AUTO = 0
@@ -510,7 +510,7 @@ class LiveSettings {
          * only" (GAME_FG_VECTORS) behaved the same and is gone from the choice; a saved one loads as METALFX.
          */
         val GAME_FG_CHOICES = listOf(GAME_FG_AUTO, GAME_FG_CAMERA, GAME_FG_LSFG, GAME_FG_FSR)
-        val GAME_FG_LABELS get() = listOf("MetalFX", tr("Camera", "Камера", "Камера"), "LSFG", "FSR 3.1")
+        val GAME_FG_LABELS get() = listOf("MetalFX", tr("Camera", "Камера", "Камера", "视角"), "LSFG", "FSR 3.1")
         fun gameFgIndex(engine: Int): Int = GAME_FG_CHOICES.indexOf(engine).coerceAtLeast(0)
 
         private const val K_MTLFX_UPSCALER = "mtlfx_upscaler"
@@ -552,7 +552,7 @@ class LiveSettings {
         const val SPATIAL_OFF = 0
         const val SPATIAL_FSR1 = 1
         const val SPATIAL_SGSR1 = 2
-        val SPATIAL_LABELS get() = listOf(tr("Off", "Выкл", "Вимк"), "AMD FSR 1", "Snapdragon SGSR 1")
+        val SPATIAL_LABELS get() = listOf(tr("Off", "Выкл", "Вимк", "关闭"), "AMD FSR 1", "Snapdragon SGSR 1")
         /** LSFG's multipliers (frame generation "off" is a choice of its own). */
         val LSFG_MULTIPLIERS = listOf(2, 3)
         private const val K_FRAME_GEN = "frame_gen"
@@ -574,7 +574,7 @@ class LiveSettings {
         private const val K_SCREEN_RATE = "screen_rate"
         const val SCREEN_RATE_PANEL = 0
         const val SCREEN_RATE_60 = 1
-        val SCREEN_RATE_LABELS get() = listOf(tr("As the phone's", "Как у телефона", "Як у телефона"), tr("60 Hz", "60 Гц", "60 Гц"))
+        val SCREEN_RATE_LABELS get() = listOf(tr("As the phone's", "Как у телефона", "Як у телефона", "跟随手机"), tr("60 Hz", "60 Гц", "60 Гц", "60 Hz"))
         private const val K_WIDESCREEN = "widescreen"
         private const val K_ASPECT = "aspect_mode"
         private const val K_STRETCH = "full_screen_stretch"
@@ -596,35 +596,35 @@ class LiveSettings {
         const val START_EFFECTS = 1       // that and the particle effects of Unreal Engine and RE Engine
         const val START_REST_IN_GAME = 2  // those two, then the rest while the game runs, on the slowest cores
         const val START_ALL = 3           // everything before the game
-        val START_LABELS get() = listOf(tr("Minimum", "Минимум", "Мінімум"), tr("Effects", "Эффекты", "Ефекти"),
-            tr("Background", "В фоне", "У фоні"), tr("All", "Всё", "Усе"))
+        val START_LABELS get() = listOf(tr("Minimum", "Минимум", "Мінімум", "最低"), tr("Effects", "Эффекты", "Ефекти", "特效"),
+            tr("Background", "В фоне", "У фоні", "后台"), tr("All", "Всё", "Усе", "全部"))
         fun startupBuildText(choice: Int): String = when (choice) {
             START_LEAST -> tr("Before the game: only what it would stand still for. The rest is compiled when the game needs it: " +
                 "the fastest start, but some things appear a moment later, and an effect can stop the game when it first plays.",
                 "До игры — только то, ради чего она бы остановилась. Остальное собирается, когда понадобится: самый быстрый " +
                     "запуск, но часть объектов появляется чуть позже, а новый эффект может остановить игру.",
                 "До гри — лише те, заради чого вона б зупинилася. Решта збирається, коли знадобиться: найшвидший запуск, " +
-                    "але частина об'єктів з'являється трохи пізніше, а новий ефект може зупинити гру.")
+                    "але частина об'єктів з'являється трохи пізніше, а новий ефект може зупинити гру.", "游戏启动前：仅编译游戏会停顿等待的部分。其余部分在游戏需要时再编译：启动最快，但某些内容会稍后出现，特效首次播放时可能导致游戏卡住。")
             START_EFFECTS -> tr("The same and fire, smoke and sparks of Unreal Engine and RE Engine games: they do not stop the game when they first " +
                 "appear. The rest is compiled when the game needs it.",
                 "То же и огонь, дым, искры игр на Unreal Engine и RE Engine: они не остановят игру при первом появлении. Остальное " +
                     "собирается, когда понадобится.",
                 "Те саме й вогонь, дим, іскри ігор на Unreal Engine та RE Engine: вони не зупинять гру під час першої появи. Решта " +
-                    "збирається, коли знадобиться.")
+                    "збирається, коли знадобиться.", "同上，再加上虚幻引擎和 RE 引擎游戏的火焰、烟雾与火花：它们首次出现时不会让游戏卡住。其余部分在游戏需要时再编译。")
             START_REST_IN_GAME -> tr("Recommended. The same as Effects; everything else the game has shown before is compiled while you " +
                 "play, on the slow cores, after what the game asks for itself.",
                 "Рекомендуется. То же, что «Эффекты», а всё остальное, что игра уже показывала, собирается во время игры на слабых " +
                     "ядрах, после того, что она просит сама.",
                 "Рекомендовано. Те саме, що «Ефекти», а все інше, що гра вже показувала, збирається під час гри на слабких " +
-                    "ядрах, після того, що вона просить сама.")
+                    "ядрах, після того, що вона просить сама.", "推荐。与“特效”相同；此外，游戏之前显示过的其他内容会在游玩过程中由慢速核心编译，优先级低于游戏自身的请求。")
             else -> tr("Everything the game has shown before is compiled before it starts. The longest start after an update or a " +
                 "change of driver; nothing is left for the game. It can be skipped on the start screen.",
                 "Всё, что игра уже показывала, собирается до её запуска. Самый долгий запуск после обновления или смены " +
                     "драйвера, зато во время игры ничего не остаётся. На экране запуска это можно пропустить.",
                 "Усе, що гра вже показувала, збирається до її запуску. Найдовший запуск після оновлення чи зміни драйвера, " +
-                    "зате під час гри нічого не залишається. На екрані запуску це можна пропустити.")
+                    "зате під час гри нічого не залишається. На екрані запуску це можна пропустити.", "游戏之前显示过的所有内容都会在启动前编译完成。更新或更换驱动后首次启动最慢；游戏中不会再卡顿。可在启动界面跳过。")
         }
-        val COMPILE_LABELS get() = listOf(tr("Fast", "Быстро", "Швидко"), tr("Balanced", "Сбалансированно", "Збалансовано"), tr("Quiet", "Тихо", "Тихо"))
+        val COMPILE_LABELS get() = listOf(tr("Fast", "Быстро", "Швидко", "快速"), tr("Balanced", "Сбалансированно", "Збалансовано", "均衡"), tr("Quiet", "Тихо", "Тихо", "安静"))
         private const val K_GFX_PREFIX = "gfx."
         private const val K_POPULATION = "gfx_population"
 
@@ -640,7 +640,7 @@ class LiveSettings {
         fun fpsToSlider(fps: Int): Int =
             if (fps == 0) FPS_SLIDER_OFF
             else ((fps + FPS_STEP / 2) / FPS_STEP * FPS_STEP).coerceIn(FPS_LIMIT_MIN, FPS_LIMIT_MAX)
-        fun fpsSliderText(pos: Int): String = if (pos < FPS_LIMIT_MIN) tr("off", "выкл", "вимк") else "$pos fps"
+        fun fpsSliderText(pos: Int): String = if (pos < FPS_LIMIT_MIN) tr("off", "выкл", "вимк", "关") else "$pos fps"
 
         /** Cores of this device (at most 64 fit the mask). */
         val CPU_COUNT: Int = Runtime.getRuntime().availableProcessors().coerceIn(1, 64)
@@ -651,7 +651,7 @@ class LiveSettings {
         /** "CPU 7\n3.2 GHz" for every core: the labels of the core picker (launcher and in-game panel). */
         fun coreLabels(): List<String> = (0 until CPU_COUNT).map { i ->
             val mhz = coreMaxMhz(i)
-            if (mhz > 0) "CPU $i\n" + String.format(java.util.Locale.US, tr("%.1f GHz", "%.1f ГГц", "%.1f ГГц"), mhz / 1000.0)
+            if (mhz > 0) "CPU $i\n" + String.format(java.util.Locale.US, tr("%.1f GHz", "%.1f ГГц", "%.1f ГГц", "%.1f GHz"), mhz / 1000.0)
             else "CPU $i"
         }
 
@@ -661,13 +661,13 @@ class LiveSettings {
          */
         fun coreClassesText(): String {
             val n = CPU_COUNT
-            val head = countText(n, "core", "cores", "ядро", "ядра", "ядер", "ядро", "ядра", "ядер")
+            val head = countText(n, "core", "cores", "ядро", "ядра", "ядер", "ядро", "ядра", "ядер", zh = "个核心")
             val mhz = (0 until CPU_COUNT).map { coreMaxMhz(it) }
             if (mhz.all { it == 0 }) return head
             val classes = mhz.groupBy { it }.toSortedMap().entries.joinToString(" + ") { (m, cores) ->
                 if (m == 0) "${cores.size}×?" else "${cores.size}×" + String.format(java.util.Locale.US, "%.1f", m / 1000.0)
             }
-            return "$head: $classes " + tr("GHz", "ГГц", "ГГц")
+            return "$head: $classes " + tr("GHz", "ГГц", "ГГц", "GHz")
         }
 
         /** Maximum frequency of core i in MHz (0 when sysfs does not tell): tells the big cores from the small ones. */

@@ -26,13 +26,13 @@ import java.util.Locale
  */
 class DownloadsButton(private val activity: Activity, private val ui: UiKit, private val onStateChange: () -> Unit) {
     private fun dp(v: Int): Int = (v * activity.resources.displayMetrics.density).toInt()
-    private fun gb(bytes: Long): String = String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024 * 1024)) + tr(" GB", " ГБ", " ГБ")
-    private fun mb(bytes: Long): String = String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024)) + tr(" MB", " МБ", " МБ")
+    private fun gb(bytes: Long): String = String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024 * 1024)) + tr(" GB", " ГБ", " ГБ", " GB")
+    private fun mb(bytes: Long): String = String.format(Locale.US, "%.1f", bytes / (1024.0 * 1024)) + tr(" MB", " МБ", " МБ", " MB")
 
     val view: View = Ring().apply {
         visibility = View.GONE
         elevation = dp(6).toFloat()
-        contentDescription = tr("Downloads", "Загрузки", "Завантаження")
+        contentDescription = tr("Downloads", "Загрузки", "Завантаження", "下载")
         setOnClickListener { open() }
     }
     val size: Int get() = dp(60)
@@ -127,22 +127,22 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
     fun shortStatus(job: StoreJob.Job): String {
         val percent = "${(job.share * 100).toInt()}%"
         val amount = if (job.total > 0) "${gb(job.done)} / ${gb(job.total)} · $percent" else ""
-        if (job.discarding) return tr("Cancelling…", "Отмена…", "Скасування…")
-        if (job.stopping) return tr("Pausing…", "Ставится на паузу…", "Ставиться на паузу…")
+        if (job.discarding) return tr("Cancelling…", "Отмена…", "Скасування…", "正在取消…")
+        if (job.stopping) return tr("Pausing…", "Ставится на паузу…", "Ставиться на паузу…", "正在暂停…")
         return when (job.state) {
-            StoreJob.State.QUEUED -> tr("Waiting its turn", "В очереди", "У черзі")
-            StoreJob.State.PREPARING -> tr("Preparing…", "Подготовка…", "Підготовка…")
+            StoreJob.State.QUEUED -> tr("Waiting its turn", "В очереди", "У черзі", "等待轮到自己")
+            StoreJob.State.PREPARING -> tr("Preparing…", "Подготовка…", "Підготовка…", "正在准备…")
             StoreJob.State.RUNNING -> when (job.phase) {
-                StoreDownload.PHASE_VERIFY -> tr("Checking files · ", "Проверка файлов · ", "Перевірка файлів · ") + percent
-                StoreDownload.PHASE_ADOPT -> tr("Checking downloaded files", "Проверка скачанного", "Перевірка завантаженого")
-                else -> tr("Installing · ", "Установка · ", "Встановлення · ") + amount.ifEmpty { percent }
+                StoreDownload.PHASE_VERIFY -> tr("Checking files · ", "Проверка файлов · ", "Перевірка файлів · ", "正在校验文件 · ") + percent
+                StoreDownload.PHASE_ADOPT -> tr("Checking downloaded files", "Проверка скачанного", "Перевірка завантаженого", "正在校验已下载文件")
+                else -> tr("Installing · ", "Установка · ", "Встановлення · ", "正在安装 · ") + amount.ifEmpty { percent }
             }
             StoreJob.State.PAUSED -> when {
-                job.waitWifi -> tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi")
-                job.retryAt != 0L -> tr("Waiting for the store", "Ждёт магазин", "Чекає магазин")
-                else -> tr("Paused", "На паузе", "На паузі") + if (amount.isEmpty()) "" else " · $amount"
+                job.waitWifi -> tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi", "正在等待 Wi‑Fi")
+                job.retryAt != 0L -> tr("Waiting for the store", "Ждёт магазин", "Чекає магазин", "正在等待商店")
+                else -> tr("Paused", "На паузе", "На паузі", "已暂停") + if (amount.isEmpty()) "" else " · $amount"
             }
-            StoreJob.State.FAILED -> tr("Stopped", "Остановлена", "Зупинено")
+            StoreJob.State.FAILED -> tr("Stopped", "Остановлена", "Зупинено", "已停止")
         }
     }
 
@@ -167,12 +167,12 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
             DownloadControl.Cross.STOP_THEN_DISCARD -> {}
         }
         AlertDialog.Builder(activity)
-            .setTitle(tr("Cancel the installation?", "Отменить установку?", "Скасувати встановлення?"))
+            .setTitle(tr("Cancel the installation?", "Отменить установку?", "Скасувати встановлення?", "取消安装？"))
             .setMessage(tr("${job.name}\n\nThe download stops, and the files it downloaded are deleted:\n${job.dest}",
                 "${job.name}\n\nЗагрузка остановится, а скачанные ею файлы будут удалены:\n${job.dest}",
-                "${job.name}\n\nЗавантаження зупиниться, а завантажені ним файли буде видалено:\n${job.dest}"))
-            .setPositiveButton(tr("Cancel and delete", "Отменить и удалить", "Скасувати й видалити")) { _, _ -> StoreJob.cancel(activity, job) }
-            .setNegativeButton(tr("Keep downloading", "Продолжить загрузку", "Продовжити завантаження"), null).show()
+                "${job.name}\n\nЗавантаження зупиниться, а завантажені ним файли буде видалено:\n${job.dest}", "${job.name}\n\n下载将停止，并删除已下载的文件：\n${job.dest}"))
+            .setPositiveButton(tr("Cancel and delete", "Отменить и удалить", "Скасувати й видалити", "取消并删除")) { _, _ -> StoreJob.cancel(activity, job) }
+            .setNegativeButton(tr("Keep downloading", "Продолжить загрузку", "Продовжити завантаження", "继续下载"), null).show()
     }
     fun detach() {
         StoreJob.onChange = null
@@ -279,10 +279,10 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
         if (set == shownSet) { for (r in rows) update(r); return }
         shownSet = set
         p.removeAllViews()
-        p.addView(ui.header("", tr("Downloads", "Загрузки", "Завантаження")))
+        p.addView(ui.header("", tr("Downloads", "Загрузки", "Завантаження", "下载")))
         StoreJob.notice?.let { p.addView(ui.body(it, Ui.TEXT, 13.5f).apply { setPadding(0, 0, 0, dp(6)) }) }
         if (jobs.isEmpty() && StoreJob.notice == null) p.addView(ui.body(tr("Nothing is being downloaded.", "Сейчас ничего не загружается.",
-            "Зараз нічого не завантажується."), Ui.MUTED, 13.5f))
+            "Зараз нічого не завантажується.", "当前没有正在下载的内容。"), Ui.MUTED, 13.5f))
         val built = ArrayList<Row>()
         for ((n, job) in jobs.withIndex()) {
             if (n > 0 || StoreJob.notice != null) p.addView(ui.divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(12); bottomMargin = dp(12) })
@@ -291,14 +291,14 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
         rows = built
         if (jobs.size > 1) p.addView(ui.body(tr("Downloads go one after another: one runs, the rest wait their turn.",
             "Загрузки идут по очереди: одна качается, остальные ждут.",
-            "Завантаження йдуть по черзі: одне качається, решта чекають."), Ui.DIM, 12f).apply { setPadding(0, dp(10), 0, 0) })
+            "Завантаження йдуть по черзі: одне качається, решта чекають.", "下载任务依次进行：一个运行，其余排队等待。"), Ui.DIM, 12f).apply { setPadding(0, dp(10), 0, 0) })
         if (StoreJob.active != null) p.addView(ui.body(tr("The download goes on with the launcher in the background and the screen off (see the notification). " +
             "If the app is closed altogether it stops, and continues from the same place after “continue”.",
             "Загрузка идёт и при свёрнутом лаунчере, и при погашенном экране (см. уведомление). Если приложение закрыть совсем, она " +
                 "остановится и после «продолжить» пойдёт с того же места.",
             "Завантаження триває і при згорнутому лаунчері, і при вимкненому екрані (див. сповіщення). Якщо застосунок " +
-            "закрити зовсім, воно зупиниться і після «продовжити» піде з того самого місця."), Ui.DIM, 12f).apply { setPadding(0, dp(6), 0, 0) })
-        p.addView(ui.ghost(tr("Close", "Закрыть", "Закрити"), Ui.MUTED) {
+            "закрити зовсім, воно зупиниться і після «продовжити» піде з того самого місця.", "启动器在后台且屏幕关闭时下载仍会继续（见通知）。如果应用被彻底关闭，下载会停止，点击“继续”后会从同一进度恢复。"), Ui.DIM, 12f).apply { setPadding(0, dp(6), 0, 0) })
+        p.addView(ui.ghost(tr("Close", "Закрыть", "Закрити", "关闭"), Ui.MUTED) {
             if (StoreJob.jobs.isEmpty()) { StoreJob.notice = null; refresh() }
             dialog?.dismiss()
         }, ui.full(View(activity), 14))
@@ -327,9 +327,9 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
             StoreJob.State.RUNNING, StoreJob.State.PREPARING, StoreJob.State.QUEUED ->
                 if (!job.discarding) {
                     if (!job.stopping) head.addView(ui.iconButton(Icon.PAUSE, Ui.TEXT) { StoreJob.pause(activity, job) }.apply { contentDescription = tr("Pause", "Пауза",
-                        "Пауза") }, icon)
+                        "Пауза", "暂停") }, icon)
                     head.addView(ui.iconButton(Icon.CLOSE, Ui.DANGER) { cancel(job) }.apply { contentDescription = tr("Cancel", "Отменить",
-                        "Скасувати") },
+                        "Скасувати", "取消") },
                         LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
                 }
             StoreJob.State.PAUSED, StoreJob.State.FAILED -> {
@@ -337,8 +337,8 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
                     // On a mobile or metered network that is not allowed the player is asked first; waiting is resuming too
                     // (the download then waits for Wi-Fi by itself).
                     StoreNet.gate(activity, job.name, go = { StoreJob.resume(activity, job) }, waitForWifi = { StoreJob.resume(activity, job) })
-                }.apply { contentDescription = tr("Continue", "Продолжить", "Продовжити") }, icon)
-                head.addView(ui.iconButton(Icon.TRASH, Ui.DANGER) { askDiscard(job) }.apply { contentDescription = tr("Remove", "Удалить", "Видалити") },
+                }.apply { contentDescription = tr("Continue", "Продолжить", "Продовжити", "继续") }, icon)
+                head.addView(ui.iconButton(Icon.TRASH, Ui.DANGER) { askDiscard(job) }.apply { contentDescription = tr("Remove", "Удалить", "Видалити", "移除") },
                     LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
             }
         }
@@ -356,25 +356,25 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
         val done = job.done
         val percent = "${(job.share * 100).toInt()}%"
         val amount = if (total > 0) "${gb(done)} / ${gb(total)} · $percent" else ""
-        r.status.text = if (job.discarding) tr("Cancelling…", "Отмена…", "Скасування…") else if (job.stopping) tr("Pausing…", "Ставится на паузу…",
-            "Ставиться на паузу…") else when (job.state) {
-            StoreJob.State.QUEUED -> tr("Waiting its turn", "В очереди", "У черзі") + if (amount.isEmpty()) "" else " · $amount"
-            StoreJob.State.PREPARING -> tr("Reading the file lists…", "Читаю списки файлов…", "Читаю списки файлів…")
+        r.status.text = if (job.discarding) tr("Cancelling…", "Отмена…", "Скасування…", "正在取消…") else if (job.stopping) tr("Pausing…", "Ставится на паузу…",
+            "Ставиться на паузу…", "正在暂停…") else when (job.state) {
+            StoreJob.State.QUEUED -> tr("Waiting its turn", "В очереди", "У черзі", "等待轮到自己") + if (amount.isEmpty()) "" else " · $amount"
+            StoreJob.State.PREPARING -> tr("Reading the file lists…", "Читаю списки файлов…", "Читаю списки файлів…", "正在读取文件列表…")
             StoreJob.State.RUNNING -> when (job.phase) {
-                StoreDownload.PHASE_VERIFY -> tr("Checking the files: ", "Проверка файлов: ", "Перевірка файлів: ") + percent
+                StoreDownload.PHASE_VERIFY -> tr("Checking the files: ", "Проверка файлов: ", "Перевірка файлів: ", "正在校验文件：") + percent
                 StoreDownload.PHASE_ADOPT -> tr("Checking already downloaded files: ${job.checkDone} of ${job.checkTotal}",
                     "Проверяю уже скачанные файлы: ${job.checkDone} из ${job.checkTotal}",
-                    "Перевіряю вже завантажені файли: ${job.checkDone} із ${job.checkTotal}")
-                else -> amount + (job.note?.let { "\n$it" } ?: ((if (job.speed > 0) " · ${mb(job.speed)}" + tr("/s", "/с", "/с") else "") + eta(job)))
+                    "Перевіряю вже завантажені файли: ${job.checkDone} із ${job.checkTotal}", "正在校验已下载文件：${job.checkDone} / ${job.checkTotal}")
+                else -> amount + (job.note?.let { "\n$it" } ?: ((if (job.speed > 0) " · ${mb(job.speed)}" + tr("/s", "/с", "/с", "/s") else "") + eta(job)))
             }
             StoreJob.State.PAUSED -> when {
-                job.waitWifi -> tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi") + (if (amount.isEmpty()) "" else " · $amount")
+                job.waitWifi -> tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi", "正在等待 Wi‑Fi") + (if (amount.isEmpty()) "" else " · $amount")
                 job.retryAt != 0L -> tr("Waiting for the store's servers; tries again at ", "Ждёт серверы магазина; снова попробует в ",
-                    "Чекає сервери магазину; знову спробує о ") +
+                    "Чекає сервери магазину; знову спробує о ", "正在等待商店服务器；重试时间 ") +
                     java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(java.util.Date(job.retryAt)) + (if (amount.isEmpty()) "" else " · $amount")
-                else -> tr("Paused", "На паузе", "На паузі") + (if (amount.isEmpty()) "" else " · $amount") + (job.pauseNote?.let { "\n$it" } ?: "")
+                else -> tr("Paused", "На паузе", "На паузі", "已暂停") + (if (amount.isEmpty()) "" else " · $amount") + (job.pauseNote?.let { "\n$it" } ?: "")
             }
-            StoreJob.State.FAILED -> tr("Stopped: ", "Остановлена: ", "Зупинено: ") + (job.error ?: "?")
+            StoreJob.State.FAILED -> tr("Stopped: ", "Остановлена: ", "Зупинено: ", "已停止：") + (job.error ?: "?")
         }
         r.status.setTextColor(if (job.state == StoreJob.State.FAILED) Ui.DANGER else Ui.MUTED)
         r.bar.share = job.share
@@ -387,25 +387,25 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
         if (job.speed <= 0 || left <= 0) return ""
         val min = left / job.speed / 60
         return " · " + if (min >= 60) tr("${min / 60} h ${min % 60} min left", "осталось ${min / 60} ч ${min % 60} мин",
-            "залишилося ${min / 60} год ${min % 60} хв") else tr("${min + 1} min left", "осталось ${min + 1} мин",
-            "залишилося ${min + 1} хв")
+            "залишилося ${min / 60} год ${min % 60} хв", "剩余 ${min / 60} 小时 ${min % 60} 分钟") else tr("${min + 1} min left", "осталось ${min + 1} мин",
+            "залишилося ${min + 1} хв", "剩余 ${min + 1} 分钟")
     }
 
     fun askDiscard(job: StoreJob.Job) {
         // A record whose folder holds a game of the library: only the record can go. The game is removed from Games.
         if (StoreJob.holdsInstalledGame(activity, job)) {
             AlertDialog.Builder(activity)
-                .setTitle(tr("Remove from the list?", "Убрать из списка?", "Прибрати зі списку?"))
+                .setTitle(tr("Remove from the list?", "Убрать из списка?", "Прибрати зі списку?", "从列表中移除？"))
                 .setMessage(tr("${job.name}\n\nThe game in this folder is installed and stays as it is; only this record of a download is removed:\n${job.dest}",
                     "${job.name}\n\nИгра в этой папке установлена и остаётся как есть; убирается только эта запись о загрузке:\n${job.dest}",
                     "${job.name}\n\nГру в цій папці встановлено, і вона залишається як є; прибирається лише цей запис про " +
-                    "завантаження:\n${job.dest}"))
-                .setPositiveButton(tr("Remove the record", "Убрать запись", "Прибрати запис")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = false) }
-                .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null).show()
+                    "завантаження:\n${job.dest}", "${job.name}\n\n此文件夹中的游戏已安装且保持不变；仅移除这条下载记录：\n${job.dest}"))
+                .setPositiveButton(tr("Remove the record", "Убрать запись", "Прибрати запис", "移除记录")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = false) }
+                .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null).show()
             return
         }
         AlertDialog.Builder(activity)
-            .setTitle(tr("Remove the download?", "Удалить загрузку?", "Видалити завантаження?"))
+            .setTitle(tr("Remove the download?", "Удалить загрузку?", "Видалити завантаження?", "移除下载？"))
             .setMessage(tr("${job.name}\n\n“Remove and delete” deletes the files this download brought into:\n${job.dest}\n" +
                 "(the whole folder when the download made it; other files in it are not touched)\n\n" +
                 "“Remove, keep the files” only takes the download off this list.",
@@ -414,10 +414,10 @@ class DownloadsButton(private val activity: Activity, private val ui: UiKit, pri
                     "«Убрать, файлы оставить» только снимает загрузку из этого списка.",
                 "${job.name}\n\n«Прибрати й видалити» видаляє файли, завантажені цим завантаженням, у " +
                 "папці:\n${job.dest}\n(усю папку, якщо її створило завантаження; інші файли в ній не " +
-                "чіпаються)\n\n«Прибрати, файли залишити» лише знімає завантаження з цього списку."))
-            .setPositiveButton(tr("Remove and delete", "Убрать и удалить", "Прибрати й видалити")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = true) }
-            .setNeutralButton(tr("Remove, keep the files", "Убрать, файлы оставить", "Прибрати, файли залишити")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = false) }
-            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null).show()
+                "чіпаються)\n\n«Прибрати, файли залишити» лише знімає завантаження з цього списку.", "${job.name}\n\n“移除并删除”会删除此次下载放入以下位置的文件：\n${job.dest}\n（若文件夹由此次下载创建，则删除整个文件夹；其中的其他文件不受影响）\n\n“移除但保留文件”仅将此下载从列表中移除。"))
+            .setPositiveButton(tr("Remove and delete", "Убрать и удалить", "Прибрати й видалити", "移除并删除")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = true) }
+            .setNeutralButton(tr("Remove, keep the files", "Убрать, файлы оставить", "Прибрати, файли залишити", "移除但保留文件")) { _, _ -> StoreJob.discard(activity, job, deleteFiles = false) }
+            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null).show()
     }
     private companion object {
         const val KEY_LEFT = "downloads_button_left"

@@ -49,16 +49,16 @@ object GameClosing {
         if (!recent(activity)) {
             Toast.makeText(activity, tr("A game is already running. Return to it from its notification and close it first.",
                 "Игра уже запущена. Вернитесь в неё через уведомление и сначала закройте её.",
-                "Гру вже запущено. Поверніться до неї через сповіщення і спочатку закрийте її."), Toast.LENGTH_LONG).show()
+                "Гру вже запущено. Поверніться до неї через сповіщення і спочатку закрийте її.", "已有游戏正在运行。请从其通知返回并先关闭它。"), Toast.LENGTH_LONG).show()
             return true
         }
         waiting = true
         val handler = Handler(Looper.getMainLooper())
         var over = false
-        val dialog = ui.busyDialog(activity, tr("Closing the previous game", "Закрытие предыдущей игры", "Закриття попередньої гри"),
+        val dialog = ui.busyDialog(activity, tr("Closing the previous game", "Закрытие предыдущей игры", "Закриття попередньої гри", "正在关闭上一个游戏"),
             tr("It is saving on its way out. This goes on by itself in a few seconds.",
                 "Она сохраняется перед выходом. Через несколько секунд всё продолжится само.",
-                "Вона зберігається перед виходом. За кілька секунд усе продовжиться само.")) { over = true; waiting = false }
+                "Вона зберігається перед виходом. За кілька секунд усе продовжиться само.", "它正在退出前保存。几秒后会自动继续。")) { over = true; waiting = false }
         dialog.setOnDismissListener { over = true; waiting = false }
         val until = android.os.SystemClock.elapsedRealtime() + WINDOW_MS
         val poll = object : Runnable {
@@ -78,7 +78,7 @@ object GameClosing {
                     runCatching { dialog.dismiss() }
                     Toast.makeText(activity, tr("The game is still running. Return to it from its notification, or try again a little later.",
                         "Игра всё ещё работает. Вернитесь в неё через уведомление или повторите чуть позже.",
-                        "Гра все ще працює. Поверніться до неї через сповіщення або повторіть трохи пізніше."), Toast.LENGTH_LONG).show()
+                        "Гра все ще працює. Поверніться до неї через сповіщення або повторіть трохи пізніше.", "游戏仍在运行。请从其通知返回，或稍后再试。"), Toast.LENGTH_LONG).show()
                     return
                 }
                 handler.postDelayed(this, POLL_MS)

@@ -92,17 +92,17 @@ object StoreNet {
                 "Телефон в мобильной или лимитной сети (точка доступа тоже считается), а загрузка через неё выключена. " +
                     "Игра может занять много гигабайт трафика.",
                 "Телефон у мобільній або лімітній мережі (точка доступу теж рахується), а завантаження через неї вимкнено. " +
-                "Гра може забрати багато гігабайтів трафіку."))
+                "Гра може забрати багато гігабайтів трафіку.", "手机当前处于移动网络或按流量计费的网络（热点也算），且已关闭通过此类网络下载。一个游戏可能消耗数 GB 流量。"))
             .setCancelable(false)
-            .setPositiveButton(tr("Allow and download", "Разрешить и скачать", "Дозволити й завантажити")) { _, _ ->
+            .setPositiveButton(tr("Allow and download", "Разрешить и скачать", "Дозволити й завантажити", "允许并下载")) { _, _ ->
                 setAllowMobile(activity, true)
                 go()
             }
-            .setNeutralButton(tr("Wait for Wi‑Fi", "Ждать Wi‑Fi", "Чекати Wi‑Fi")) { _, _ ->
+            .setNeutralButton(tr("Wait for Wi‑Fi", "Ждать Wi‑Fi", "Чекати Wi‑Fi", "等待 Wi‑Fi")) { _, _ ->
                 log("network: \"$title\" waits for Wi-Fi")
                 waitForWifi()
             }
-            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
             .show()
     }
 }
