@@ -21,7 +21,7 @@ object MtlfxUpscaler {
         FSR3 -> "FSR 3.1"
         FSR4 -> "FSR 4"
         // No choice: the runtime's own simple passes, when neither FSR 3.1 nor SGSR 2 can run for the game's scaler.
-        else -> tr("a simple upscaler", "простой апскейлер", "простий апскейлер")
+        else -> tr("a simple upscaler", "простой апскейлер", "простий апскейлер", "简易升频器")
     }
 
     /** A stored value: nothing, or an id that is no longer offered (0 was the port's own upscaler), means FSR 3.1. */

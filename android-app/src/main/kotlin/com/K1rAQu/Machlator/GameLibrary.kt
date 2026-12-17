@@ -67,6 +67,8 @@ class GameEntry(
     val problemRu: String = "",
     /** [problem] in Ukrainian, the same way. */
     val problemUk: String = "",
+    /** [problem] in Simplified Chinese, the same way. */
+    val problemZh: String = "",
 ) {
     val isNet: Boolean get() = netHost.isNotEmpty()
 
@@ -77,9 +79,11 @@ class GameEntry(
     fun shownProblem(): String = when {
         wrapper.isNotEmpty() -> tr("A Windows game in a $wrapper wrapper (eON, Cider or Wine): Machlator will not run it.",
             "Windows-игра в обёртке $wrapper (eON, Cider или Wine): Machlator её не запустит.",
-            "Windows-гра в обгортці $wrapper (eON, Cider або Wine): Machlator її не запустить.")
+            "Windows-гра в обгортці $wrapper (eON, Cider або Wine): Machlator її не запустить.",
+            "$wrapper 封装的 Windows 游戏（eON、Cider 或 Wine）：Machlator 无法运行它。")
         L10n.russian && problemRu.isNotEmpty() -> problemRu
         L10n.ukrainian && problemUk.isNotEmpty() -> problemUk
+        L10n.chinese && problemZh.isNotEmpty() -> problemZh
         else -> problem
     }
 
@@ -104,21 +108,21 @@ class GameEntry(
         .put("installedBy", installedBy).put("installDir", installDir)
         .put("netHost", netHost).put("netRoot", netRoot).put("netBase", netBase).put("storeTitle", storeTitle)
         .put("storeAppId", storeAppId).put("launchArgs", JSONArray(launchArgs)).put("launchEnv", JSONArray(launchEnv))
-        .put("launchCwd", launchCwd).put("problemRu", problemRu).put("problemUk", problemUk)
+        .put("launchCwd", launchCwd).put("problemRu", problemRu).put("problemUk", problemUk).put("problemZh", problemZh)
 
     fun copy(updated: Boolean): GameEntry = GameEntry(id, name, version, appDir, exePath, dataRoot, engine, store, arch,
         problem, profileId, exeSize, exeMtime, plistMtime, updated, wrapper, checks, installedBy, installDir,
-        netHost, netRoot, netBase, storeTitle, storeAppId, launchArgs, launchEnv, launchCwd, problemRu, problemUk)
+        netHost, netRoot, netBase, storeTitle, storeAppId, launchArgs, launchEnv, launchCwd, problemRu, problemUk, problemZh)
 
     /** The entry with the store's id of the game ([storeAppId]). */
     fun withStoreAppId(appId: String): GameEntry = GameEntry(id, name, version, appDir, exePath, dataRoot, engine, store,
         arch, problem, profileId, exeSize, exeMtime, plistMtime, updated, wrapper, checks, installedBy, installDir,
-        netHost, netRoot, netBase, storeTitle, appId, launchArgs, launchEnv, launchCwd, problemRu, problemUk)
+        netHost, netRoot, netBase, storeTitle, appId, launchArgs, launchEnv, launchCwd, problemRu, problemUk, problemZh)
 
     /** The entry named as the store names the game ([storeTitle]). */
     fun withStoreTitle(title: String): GameEntry = GameEntry(id, title, version, appDir, exePath, dataRoot, engine, store,
         arch, problem, profileId, exeSize, exeMtime, plistMtime, updated, wrapper, checks, installedBy, installDir,
-        netHost, netRoot, netBase, title, storeAppId, launchArgs, launchEnv, launchCwd, problemRu, problemUk)
+        netHost, netRoot, netBase, title, storeAppId, launchArgs, launchEnv, launchCwd, problemRu, problemUk, problemZh)
 
     companion object {
         fun fromJson(o: JSONObject): GameEntry = GameEntry(
@@ -131,7 +135,7 @@ class GameEntry(
             o.optString("storeTitle"),
             o.optString("storeAppId"),
             strings(o.optJSONArray("launchArgs")), strings(o.optJSONArray("launchEnv")), o.optString("launchCwd"),
-            o.optString("problemRu"), o.optString("problemUk"),
+            o.optString("problemRu"), o.optString("problemUk"), o.optString("problemZh"),
         )
 
         private fun strings(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
@@ -157,6 +161,7 @@ class GameEntry(
                 launchCwd = b.launch?.workDir ?: "",
                 problemRu = b.problemRu ?: "",
                 problemUk = b.problemUk ?: "",
+                problemZh = b.problemZh ?: "",
             )
         }
     }
@@ -304,7 +309,7 @@ object GameLibrary {
 
     /** What a game's line in the library says of it: version, engine, "CPU + GPU native" and, where asked for, the store. */
     fun about(e: GameEntry, store: Boolean = true): String = listOf(e.version, e.engine,
-        if (isNativeGpu(e)) tr("CPU + GPU native", "CPU + GPU нативно", "CPU + GPU нативно") else "",
+        if (isNativeGpu(e)) tr("CPU + GPU native", "CPU + GPU нативно", "CPU + GPU нативно", "CPU + GPU 原生") else "",
         if (store) e.store else "").filter { it.isNotEmpty() }.joinToString(" · ")
 
     /** The runtime's profile id for a bundle id, "" for none (also when the native library cannot be loaded here). */

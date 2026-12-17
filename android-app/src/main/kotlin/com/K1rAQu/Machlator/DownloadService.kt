@@ -50,7 +50,7 @@ class DownloadService : Service() {
         try {
             L10n.load(this)
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, tr("Downloads", "Загрузки", "Завантаження"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, tr("Downloads", "Загрузки", "Завантаження", "下载"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
             startForeground(NOTIFICATION_ID, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             foreground = true
         } catch (e: Exception) {
@@ -74,7 +74,7 @@ class DownloadService : Service() {
             "with the launcher in front there is no limit.",
             "Исчерпан дневной лимит Android на загрузку в фоне. Откройте лаунчер и продолжите: при открытом лаунчере лимита нет.",
             "Вичерпано денний ліміт Android на завантаження у фоні. Відкрийте лаунчер і продовжте: при відкритому лаунчері " +
-            "ліміту немає."))
+            "ліміту немає.", "已达到 Android 后台下载的每日限额。请打开启动器继续下载：启动器在前台时没有限制。"))
         finish()
     }
 
@@ -125,19 +125,19 @@ class DownloadService : Service() {
         val percent = ((job?.share ?: 0f) * 100).toInt()
         val waiting = jobs.count { it.state == StoreJob.State.QUEUED }
         val text = when {
-            job == null -> jobs.firstOrNull { it.waitWifi }?.let { tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi") }
+            job == null -> jobs.firstOrNull { it.waitWifi }?.let { tr("Waiting for Wi‑Fi", "Ждёт Wi‑Fi", "Чекає Wi‑Fi", "正在等待 Wi‑Fi") }
                 ?: jobs.firstOrNull { it.retryAt != 0L }?.let { tr("Waiting for the store's servers", "Ждёт серверы магазина",
-                    "Чекає сервери магазину") }
-                ?: tr("Finishing…", "Завершаю…", "Завершую…")
+                    "Чекає сервери магазину", "正在等待商店服务器") }
+                ?: tr("Finishing…", "Завершаю…", "Завершую…", "正在完成…")
             job.note != null -> job.note ?: ""
             job.state == StoreJob.State.PREPARING || job.state == StoreJob.State.QUEUED -> tr("Reading the file lists…", "Читаю списки файлов…",
-                "Читаю списки файлів…")
-            job.phase == StoreDownload.PHASE_VERIFY -> tr("Checking the files: $percent%", "Проверка файлов: $percent%", "Перевірка файлів: $percent%")
+                "Читаю списки файлів…", "正在读取文件列表…")
+            job.phase == StoreDownload.PHASE_VERIFY -> tr("Checking the files: $percent%", "Проверка файлов: $percent%", "Перевірка файлів: $percent%", "正在校验文件：$percent%")
             job.phase == StoreDownload.PHASE_ADOPT -> tr("Checking already downloaded files: ${job.checkDone} of ${job.checkTotal}", "Проверяю уже скачанные файлы: ${job.checkDone} из ${job.checkTotal}",
-                "Перевіряю вже завантажені файли: ${job.checkDone} із ${job.checkTotal}")
-            else -> "$percent%" + (if (job.speed > 0) String.format(Locale.US, " · %.1f", job.speed / (1024.0 * 1024)) + tr(" MB/s", " МБ/с", " МБ/с") else "") +
+                "Перевіряю вже завантажені файли: ${job.checkDone} із ${job.checkTotal}", "正在校验已下载文件：${job.checkDone} / ${job.checkTotal}")
+            else -> "$percent%" + (if (job.speed > 0) String.format(Locale.US, " · %.1f", job.speed / (1024.0 * 1024)) + tr(" MB/s", " МБ/с", " МБ/с", " MB/s") else "") +
                 (if (waiting > 0 && job.state == StoreJob.State.RUNNING) tr(" · $waiting more waiting", " · в очереди ещё $waiting",
-                    " · у черзі ще $waiting") else "")
+                    " · у черзі ще $waiting", " · 还有 $waiting 个等待中") else "")
         }
         val open = PendingIntent.getActivity(this, 0,
             Intent(this, LibraryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra(LibraryActivity.EXTRA_DOWNLOADS, true),
@@ -152,7 +152,7 @@ class DownloadService : Service() {
             .setOnlyAlertOnce(true)
             .setProgress(100, percent, job == null || job.total <= 0)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, tr("Pause", "Пауза", "Пауза"), pause).build())
+            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, tr("Pause", "Пауза", "Пауза", "暂停"), pause).build())
             .build()
     }
 

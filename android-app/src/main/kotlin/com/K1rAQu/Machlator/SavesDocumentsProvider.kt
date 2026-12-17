@@ -159,7 +159,7 @@ class SavesDocumentsProvider : DocumentsProvider() {
         if (SavesUi.gameRunning(appCtx)) {
             throw IllegalStateException(tr("Close the game first: files cannot be changed while it runs",
                 "Сначала закройте игру: пока она запущена, файлы менять нельзя",
-                "Спочатку закрийте гру: поки її запущено, файли змінювати не можна"))
+                "Спочатку закрийте гру: поки її запущено, файли змінювати не можна", "请先关闭游戏：游戏运行时无法修改文件"))
         }
     }
 
@@ -192,7 +192,7 @@ class SavesDocumentsProvider : DocumentsProvider() {
         if (SavesTree.isHidden(rel, dir)) {
             throw IllegalArgumentException(tr("This name is reserved for caches, logs or sign-in data: $name",
                 "Это имя занято под кэши, логи или данные входа: $name",
-                "Цю назву зайнято під кеші, логи або дані входу: $name"))
+                "Цю назву зайнято під кеші, логи або дані входу: $name", "此名称已被缓存、日志或登录数据占用：$name"))
         }
         val id = SavesTree.childId(parentDocumentId, name)
         val n = SavesTree.resolve(gamesDir, id) ?: throw FileNotFoundException("Bad name: $name")
@@ -224,13 +224,13 @@ class SavesDocumentsProvider : DocumentsProvider() {
         if (to == null || SavesTree.isHidden(to.rel, dir)) {
             throw IllegalArgumentException(tr("This name is reserved for caches, logs or sign-in data: $displayName",
                 "Это имя занято под кэши, логи или данные входа: $displayName",
-                "Цю назву зайнято під кеші, логи або дані входу: $displayName"))
+                "Цю назву зайнято під кеші, логи або дані входу: $displayName", "此名称已被缓存、日志或登录数据占用：$displayName"))
         }
-        if (to.file.exists()) throw IllegalStateException(tr("Already exists: $displayName", "Уже есть: $displayName", "Уже є: $displayName"))
+        if (to.file.exists()) throw IllegalStateException(tr("Already exists: $displayName", "Уже есть: $displayName", "Уже є: $displayName", "已存在：$displayName"))
         if (dir && SavesTree.containsHidden(n)) {
             throw IllegalStateException(tr("This folder holds caches or sign-in data and is not renamed",
                 "В этой папке лежат кэши или данные входа, её не переименовать",
-                "У цій папці лежать кеші або дані входу, її не перейменувати"))
+                "У цій папці лежать кеші або дані входу, її не перейменувати", "此文件夹存放缓存或登录数据，无法重命名"))
         }
         if (!n.file.renameTo(to.file)) throw FileNotFoundException("Cannot rename ${n.file.name}")
         notifyChildren(parentId)
