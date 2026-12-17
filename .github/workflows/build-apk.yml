@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-apk.yml'
+      - '.github/machlator-keystore.b64'
       - 'android-app/src/main/kotlin/**'
       - 'android-app/src/main/cpp/**'
       - 'android-app/src/main/AndroidManifest.xml'
@@ -34,24 +35,22 @@ jobs:
           path: .deps
           key: apk-toolchain-${{ hashFiles('tools/toolchain.py') }}
 
-      - name: Restore signing key
-        id: ks
-        uses: actions/cache/restore@v4
-        with:
-          path: work/debug.keystore
-          key: zh-apk-debug-keystore-v1
+      - name: Prepare signing key
+        run: |
+          mkdir -p work
+          base64 -d .github/machlator-keystore.b64 > work/debug.keystore
 
       - name: Build the three APKs
         env:
           MACHLATOR_FULL_SPEED: "1"
         run: python3 tools/build_apk.py --keep-version --ludashi --pubg --accept-licenses
 
-      - name: Save signing key
-        if: steps.ks.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: work/debug.keystore
-          key: zh-apk-debug-keystore-v1
+      - name: Verify signing key
+        run: |
+          apksigner=$(find .deps -path '*build-tools*' -name apksigner -type f | sort | tail -1)
+          cert=$("$apksigner" verify --print-certs work/Machlator.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          echo "signed with $cert"
+          [ "$cert" = "730960d6c9981a641a5048e4fd4481f7e3a14ea9952e26dc2e225c8008621241" ] || { echo "::error::unexpected signing certificate $cert"; exit 1; }
 
       - name: Name the APKs
         run: |
