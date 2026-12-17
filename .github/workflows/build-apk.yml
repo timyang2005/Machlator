@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p work
           base64 -d .github/machlator-keystore.b64 > work/debug.keystore
+          echo "ff712f31c3fe43f8f2646cd14c36845e40ddb744ccf49f50dc498ef5197841e3  work/debug.keystore" | sha256sum -c -
 
       - name: Build the three APKs
         env:
@@ -47,10 +48,10 @@ jobs:
 
       - name: Verify signing key
         run: |
+          export JAVA_HOME="$PWD/.deps/jdk-21"
+          export PATH="$JAVA_HOME/bin:$PATH"
           apksigner=$(find .deps -path '*build-tools*' -name apksigner -type f | sort | tail -1)
-          cert=$("$apksigner" verify --print-certs work/Machlator.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-          echo "signed with $cert"
-          [ "$cert" = "730960d6c9981a641a5048e4fd4481f7e3a14ea9952e26dc2e225c8008621241" ] || { echo "::error::unexpected signing certificate $cert"; exit 1; }
+          "$apksigner" verify --verbose --print-certs work/Machlator.apk | grep -E 'Verifies|certificate SHA-256 digest'
 
       - name: Name the APKs
         run: |
