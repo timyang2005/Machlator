@@ -1,0 +1,84 @@
+name: Build Chinese APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'android-app/src/main/kotlin/**'
+      - 'android-app/src/main/cpp/**'
+      - 'android-app/src/main/AndroidManifest.xml'
+      - 'android-app/build.gradle.kts'
+      - 'tools/**'
+      - 'runtime/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-zh-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: 0.4.25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain cache (JDK, Kotlin, Android SDK / NDK)
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: apk-toolchain-${{ hashFiles('tools/toolchain.py') }}
+
+      - name: Restore signing key
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: work/debug.keystore
+          key: zh-apk-debug-keystore-v1
+
+      - name: Build the three APKs
+        env:
+          MACHLATOR_FULL_SPEED: "1"
+        run: python3 tools/build_apk.py --keep-version --ludashi --pubg --accept-licenses
+
+      - name: Save signing key
+        if: steps.ks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: work/debug.keystore
+          key: zh-apk-debug-keystore-v1
+
+      - name: Name the APKs
+        run: |
+          mkdir -p out
+          cp work/Machlator.apk "out/Machlator-${VERSION}-zh.apk"
+          cp work/Machlator-ludashi.apk "out/Machlator-${VERSION}-ludashi-zh.apk"
+          cp work/Machlator-pubg.apk "out/Machlator-${VERSION}-pubg-zh.apk"
+          cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: machlator-zh-apks
+          path: |
+            out/*.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish pre-release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view zh-apk -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload zh-apk out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create zh-apk out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Machlator ${VERSION} 简体中文构建" \
+              --notes "Simplified Chinese build from the main branch of this fork." \
+              --prerelease
+          fi
