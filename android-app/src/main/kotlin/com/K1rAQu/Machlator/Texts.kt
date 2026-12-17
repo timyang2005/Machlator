@@ -14,9 +14,9 @@ import java.util.Locale
 fun sizeText(bytes: Long): String {
     val b = bytes.coerceAtLeast(0)
     return when {
-        b >= 1L shl 30 -> String.format(Locale.US, tr("%.1f GB", "%.1f ГБ", "%.1f ГБ"), b / 1073741824.0)
-        b >= 1L shl 20 -> tr("${b shr 20} MB", "${b shr 20} МБ", "${b shr 20} МБ")
-        else -> tr("${b shr 10} KB", "${b shr 10} КБ", "${b shr 10} КБ")
+        b >= 1L shl 30 -> String.format(Locale.US, tr("%.1f GB", "%.1f ГБ", "%.1f ГБ", "%.1f GB"), b / 1073741824.0)
+        b >= 1L shl 20 -> tr("${b shr 20} MB", "${b shr 20} МБ", "${b shr 20} МБ", "${b shr 20} MB")
+        else -> tr("${b shr 10} KB", "${b shr 10} КБ", "${b shr 10} КБ", "${b shr 10} KB")
     }
 }
 
@@ -33,14 +33,15 @@ fun ruForm(n: Int, one: String, few: String, many: String): String {
 
 /**
  * "[n] [noun]" with the noun in the form the number asks for, in the interface language. Ukrainian counts like
- * Russian (one / few / many); without its forms the English ones show.
+ * Russian (one / few / many); without its forms the English ones show. Chinese has one form for every number ([zh]).
  */
 fun countText(n: Int, enOne: String, enMany: String, ruOne: String, ruFew: String, ruMany: String,
-              ukOne: String? = null, ukFew: String? = null, ukMany: String? = null): String = when {
+              ukOne: String? = null, ukFew: String? = null, ukMany: String? = null, zh: String? = null): String = when {
     L10n.russian -> "$n ${ruForm(n, ruOne, ruFew, ruMany)}"
     L10n.ukrainian && ukOne != null && ukFew != null && ukMany != null -> "$n ${ruForm(n, ukOne, ukFew, ukMany)}"
+    L10n.chinese && zh != null -> "$n $zh"
     else -> "$n ${if (n == 1) enOne else enMany}"
 }
 
 /** [n] files, in the interface language. */
-fun filesText(n: Int): String = countText(n, "file", "files", "файл", "файла", "файлов", "файл", "файли", "файлів")
+fun filesText(n: Int): String = countText(n, "file", "files", "файл", "файла", "файлов", "файл", "файли", "файлів", zh = "个文件")

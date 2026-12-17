@@ -44,40 +44,40 @@ internal object DmgLog {
                 "Накопитель ответил ошибкой ввода-вывода: он не смог прочитать или записать файл. Проверьте кабель и разъём; если " +
                     "повторится, проверьте диск на ошибки на компьютере.",
                 "Накопичувач відповів помилкою введення-виведення: він не зміг прочитати або записати файл. Перевірте кабель і роз'єм; " +
-                    "якщо повториться, перевірте диск на помилки на комп'ютері.")
+                    "якщо повториться, перевірте диск на помилки на комп'ютері.", "驱动器返回输入/输出错误：无法读写该文件。请检查数据线和接口；若再次出现，请在电脑上检查驱动器是否有错误。")
             DmgTrouble.GONE -> tr("The file is not there any more: was the drive disconnected?", "Файл больше не доступен: накопитель отключился?",
-                "Файл більше не доступний: накопичувач від'єднався?")
+                "Файл більше не доступний: накопичувач від'єднався?", "文件已不存在：驱动器是否已断开连接？")
             DmgTrouble.REFUSED -> tr("The phone does not let the app read or write there. The drive may be connected for reading only.",
                 "Телефон не даёт приложению читать или писать в этом месте. Возможно, накопитель подключён только для чтения.",
-                "Телефон не дає застосунку читати або писати в цьому місці. Можливо, накопичувач підключено лише для читання.")
+                "Телефон не дає застосунку читати або писати в цьому місці. Можливо, накопичувач підключено лише для читання.", "手机不允许应用在该位置读写。驱动器可能以只读方式连接。")
             DmgTrouble.ROOM -> tr("The room ran out where the game is being installed.", "Закончилось место там, куда ставится игра.",
-                "Закінчилося місце там, куди встановлюється гра.")
+                "Закінчилося місце там, куди встановлюється гра.", "安装游戏的存储空间已不足。")
             DmgTrouble.FILE_TOO_LARGE -> tr("The drive's file system cannot hold a file this large (FAT32 holds up to 4 GB). Format the drive as " +
                 "exFAT or NTFS, or install into another folder.",
                 "Файловая система накопителя не вмещает такой большой файл (в FAT32 предел 4 ГБ). Отформатируйте накопитель в exFAT или " +
                     "NTFS либо установите игру в другую папку.",
                 "Файлова система накопичувача не вміщує такий великий файл (у FAT32 межа 4 ГБ). Відформатуйте накопичувач в exFAT або " +
-                    "NTFS чи встановіть гру в іншу папку.")
+                    "NTFS чи встановіть гру в іншу папку.", "驱动器文件系统无法容纳这么大的文件（FAT32 最大支持 4 GB）。请将驱动器格式化为 exFAT 或 NTFS，或安装到其他文件夹。")
             DmgTrouble.CUT_SHORT -> tr("This is not a .dmg image, or it was not copied whole: its end is missing. Compare its size with the " +
                 "original and copy it again; take the drive out of the computer with \"Safely remove\".",
                 "Это не образ .dmg, или он скопирован не до конца: в файле нет его последней части. Сравните размер с исходным файлом и " +
                     "скопируйте заново; от компьютера отключайте накопитель через «Безопасное извлечение».",
                 "Це не образ .dmg, або його скопійовано не до кінця: у файлі немає його останньої частини. Порівняйте розмір із " +
-                    "початковим файлом і скопіюйте заново; від комп'ютера від'єднуйте накопичувач через «Безпечне вилучення».")
+                    "початковим файлом і скопіюйте заново; від комп'ютера від'єднуйте накопичувач через «Безпечне вилучення».", "这不是 .dmg 镜像，或者未完整复制：缺少结尾部分。请对比其大小与原始文件后重新复制；在电脑上使用“安全移除”再拔出驱动器。")
             DmgTrouble.ENCRYPTED -> tr("The image is encrypted (a Mac asks for a password): such images are not supported.",
                 "Образ зашифрован (на Mac он спрашивает пароль): такие не поддерживаются.",
-                "Образ зашифровано (на Mac він запитує пароль): такі не підтримуються.")
+                "Образ зашифровано (на Mac він запитує пароль): такі не підтримуються.", "该镜像已加密（Mac 会要求输入密码）：不支持此类镜像。")
             DmgTrouble.UNSUPPORTED -> tr("The image is whole, but this version cannot install it.", "Образ целый, но эта версия не умеет его ставить.",
-                "Образ цілий, але ця версія не вміє його встановити.")
+                "Образ цілий, але ця версія не вміє його встановити.", "镜像完整，但此版本无法安装它。")
             DmgTrouble.DAMAGED -> tr("What was read from the image does not fit its own checksums. Usually the file was copied with errors or not " +
                 "whole: copy it again (and take the drive out with \"Safely remove\"), or try the same image from the phone's storage.",
                 "Прочитанное из образа не сходится с его же контрольными данными. Чаще всего файл скопирован с ошибками или не до конца: " +
                     "скопируйте его заново (и отключайте накопитель через «Безопасное извлечение») или попробуйте тот же образ из памяти телефона.",
                 "Прочитане з образу не сходиться з його ж контрольними даними. Найчастіше файл скопійовано з помилками або не до кінця: " +
-                    "скопіюйте його заново (і від'єднуйте накопичувач через «Безпечне вилучення») або спробуйте той самий образ із пам'яті телефона.")
+                    "скопіюйте його заново (і від'єднуйте накопичувач через «Безпечне вилучення») або спробуйте той самий образ із пам'яті телефона.", "从镜像读取的内容与其自身校验和不符。通常是文件复制出错或不完整：请重新复制（并用“安全移除”拔出驱动器），或尝试从手机存储中读取同一镜像。")
             DmgTrouble.MEMORY -> tr("The app ran out of memory while reading the image. Close other apps and try again.",
                 "Приложению не хватило оперативной памяти при чтении образа. Закройте другие приложения и попробуйте ещё раз.",
-                "Застосунку не вистачило оперативної пам'яті під час читання образу. Закрийте інші застосунки й спробуйте ще раз.")
+                "Застосунку не вистачило оперативної пам'яті під час читання образу. Закрийте інші застосунки й спробуйте ще раз.", "读取镜像时应用内存不足。请关闭其他应用后重试。")
             DmgTrouble.OTHER -> ""
         }
         return listOf(said, e.message ?: e.toString()).filter { it.isNotEmpty() }.joinToString("\n\n")
@@ -187,7 +187,7 @@ object DmgInstallJob {
                             "copies; the game may miss them:\n", "Установлено, но ссылок внутри игры, которые не удалось " +
                             "сделать копиями: ${installer.linksNotMade.size}. Игре их может не хватить:\n",
                                 "Встановлено, але посилань усередині гри, які не вдалося зробити копіями: " +
-                                "${installer.linksNotMade.size}. Грі їх може забракнути:\n") +
+                                "${installer.linksNotMade.size}. Грі їх може забракнути:\n", "已安装，但游戏内有 ${installer.linksNotMade.size} 个链接无法复制；游戏可能会缺少这些文件：\n") +
                             installer.linksNotMade.take(5).joinToString("\n")
                     }
                     // The game goes into the library here, so that it is there even if no screen is open.
@@ -242,20 +242,20 @@ class DmgInstallUi(
                 "накопитель подключён только для чтения. С NTFS так бывает, если Windows его не отпустила: в Windows выберите " +
                     "«Безопасное извлечение» или проверьте диск на ошибки и подключите снова",
                 "накопичувач підключено лише для читання. З NTFS так буває, якщо Windows його не відпустила: у Windows виберіть " +
-                    "«Безпечне вилучення» або перевірте диск на помилки й підключіть знову")
-            if (!dir.isDirectory && !dir.mkdirs()) return tr("the folder cannot be created", "папку не удаётся создать", "папку не вдається створити")
+                    "«Безпечне вилучення» або перевірте диск на помилки й підключіть знову", "驱动器以只读方式连接。NTFS 下通常是 Windows 未释放该驱动器：请在 Windows 中使用“安全移除硬件”，或检查驱动器是否有错误，然后重新连接")
+            if (!dir.isDirectory && !dir.mkdirs()) return tr("the folder cannot be created", "папку не удаётся создать", "папку не вдається створити", "无法创建文件夹")
             val probe = File(dir, ".machlator_write_test")
             return try {
                 probe.writeText("x")
                 probe.delete()
                 null
             } catch (e: Exception) {
-                tr("the app cannot write there", "приложение не может туда писать", "застосунок не може туди писати") +
+                tr("the app cannot write there", "приложение не может туда писать", "застосунок не може туди писати", "应用无法写入该位置") +
                     (e.message?.let { " ($it)" } ?: "")
             }
         }
 
-        fun driveAway(): String = tr("the drive is not connected", "накопитель не подключён", "накопичувач не підключено")
+        fun driveAway(): String = tr("the drive is not connected", "накопитель не подключён", "накопичувач не підключено", "驱动器未连接")
 
         /**
          * The storage volume a path lies on ([StoragePaths.volumeRoot]): an image is only used up
@@ -278,8 +278,8 @@ class DmgInstallUi(
     private fun dp(v: Int): Int = (v * activity.resources.displayMetrics.density).toInt()
     private fun installer() = DmgInstallJob.installer(activity)
     private fun mib(bytes: Long): String =
-        if (bytes >= 1024L * 1024 * 1024) String.format(java.util.Locale.US, tr("%.1f GB", "%.1f ГБ", "%.1f ГБ"), bytes / 1073741824.0)
-        else tr("${bytes / (1024 * 1024)} MB", "${bytes / (1024 * 1024)} МБ", "${bytes / (1024 * 1024)} МБ")
+        if (bytes >= 1024L * 1024 * 1024) String.format(java.util.Locale.US, tr("%.1f GB", "%.1f ГБ", "%.1f ГБ", "%.1f GB"), bytes / 1073741824.0)
+        else tr("${bytes / (1024 * 1024)} MB", "${bytes / (1024 * 1024)} МБ", "${bytes / (1024 * 1024)} МБ", "${bytes / (1024 * 1024)} MB")
 
     /**
      * A document picked in the system's file picker -> its path, when it lies in storage that has paths
@@ -332,11 +332,11 @@ class DmgInstallUi(
         if (DmgInstallJob.running || installer().pending() != null) {
             DmgLog.i(activity, "${image.name} not opened: another installation is not finished")
             Toast.makeText(activity, tr("Another installation is not finished yet", "Другая установка ещё не закончена",
-                "Інше встановлення ще не завершено"), Toast.LENGTH_LONG).show()
+                "Інше встановлення ще не завершено", "另一个安装任务尚未完成"), Toast.LENGTH_LONG).show()
             return
         }
         val wait = AlertDialog.Builder(activity)
-            .setTitle(tr("Reading the image", "Читаю образ", "Читаю образ"))
+            .setTitle(tr("Reading the image", "Читаю образ", "Читаю образ", "正在读取镜像"))
             .setMessage(image.name)
             .setCancelable(false)
             .show()
@@ -352,17 +352,17 @@ class DmgInstallUi(
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 val list = found.getOrNull()
                 when {
-                    list == null -> problem(tr("This image cannot be installed", "Этот образ установить нельзя", "Цей образ встановити не можна"),
+                    list == null -> problem(tr("This image cannot be installed", "Этот образ установить нельзя", "Цей образ встановити не можна", "无法安装此镜像"),
                         found.exceptionOrNull()?.let { DmgLog.words(it) } ?: "?")
-                    list.isEmpty() -> problem(tr("No game in the image", "В образе нет игры", "В образі немає гри"),
+                    list.isEmpty() -> problem(tr("No game in the image", "В образе нет игры", "В образі немає гри", "镜像中没有游戏"),
                         tr("${image.name} holds no .app folder with Contents/Info.plist.",
                             "В ${image.name} нет папки .app с Contents/Info.plist.",
-                            "У ${image.name} немає папки .app із Contents/Info.plist."))
+                            "У ${image.name} немає папки .app із Contents/Info.plist.", "${image.name} 中没有包含 Contents/Info.plist 的 .app 文件夹。"))
                     list.size == 1 -> chosen(image, list[0])
                     else -> AlertDialog.Builder(activity)
-                        .setTitle(tr("Which one to install?", "Что установить?", "Що встановити?"))
+                        .setTitle(tr("Which one to install?", "Что установить?", "Що встановити?", "要安装哪一个？"))
                         .setItems(list.map { "${it.name} · ${mib(it.bytes)}" }.toTypedArray()) { _, i -> chosen(image, list[i]) }
-                        .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+                        .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
                         .show()
                 }
             }
@@ -376,15 +376,15 @@ class DmgInstallUi(
     private fun chosen(image: File, found: DmgInstaller.Found) {
         val cpu = found.foreignCpu ?: return confirm(image, found)
         AlertDialog.Builder(activity)
-            .setTitle(tr("This game will not run", "Эта игра не запустится", "Ця гра не запуститься"))
+            .setTitle(tr("This game will not run", "Эта игра не запустится", "Ця гра не запуститься", "此游戏无法运行"))
             .setMessage(tr("${found.name} in this image is built for $cpu only (Macs with Intel processors). Machlator runs games built " +
                 "for Apple Silicon (arm64). The image has not been changed.",
                 "${found.name} в этом образе собрана только под $cpu (Mac с процессорами Intel). Machlator запускает игры, собранные " +
                     "для Apple Silicon (arm64). Образ не изменён.",
                 "${found.name} у цьому образі зібрано лише під $cpu (Mac із процесорами Intel). Machlator запускає ігри, зібрані " +
-                "для Apple Silicon (arm64). Образ не змінено."))
+                "для Apple Silicon (arm64). Образ не змінено.", "此镜像中的 ${found.name} 仅为 $cpu 构建（Intel 处理器 Mac）。Machlator 只能运行面向 Apple Silicon（arm64）构建的游戏。镜像未被修改。"))
             .setPositiveButton("OK", null)
-            .setNeutralButton(tr("Install anyway", "Всё равно установить", "Усе одно встановити")) { _, _ -> confirm(image, found) }
+            .setNeutralButton(tr("Install anyway", "Всё равно установить", "Усе одно встановити", "仍然安装")) { _, _ -> confirm(image, found) }
             .show()
     }
 
@@ -406,14 +406,14 @@ class DmgInstallUi(
         val elsewhere = { pickFolder { chosen -> confirm(image, found, chosen) } }
         if (dest.exists()) {
             AlertDialog.Builder(activity)
-                .setTitle(tr("Already there", "Уже есть", "Уже є"))
+                .setTitle(tr("Already there", "Уже есть", "Уже є", "已存在"))
                 .setMessage(tr("${dest.absolutePath} exists. Remove it first, add it to the library with \"Folder with a game\", " +
                     "or install into another folder.", "${dest.absolutePath} уже существует. Удалите её, добавьте в библиотеку через " +
                     "«Папка с игрой» или установите в другую папку.",
                         "${dest.absolutePath} уже існує. Видаліть її, додайте до бібліотеки через «Папка з грою» або " +
-                        "встановіть в іншу папку."))
+                        "встановіть в іншу папку.", "${dest.absolutePath} 已存在。请先将其移除，或通过“游戏文件夹”将其添加到游戏库，或安装到其他文件夹。"))
                 .setPositiveButton("OK", null)
-                .setNeutralButton(tr("Another folder…", "Другая папка…", "Інша папка…")) { _, _ -> elsewhere() }
+                .setNeutralButton(tr("Another folder…", "Другая папка…", "Інша папка…", "其他文件夹…")) { _, _ -> elsewhere() }
                 .show()
             return
         }
@@ -435,7 +435,7 @@ class DmgInstallUi(
         }
         content.addView(TextView(activity).apply {
             text = tr("Where: ${dest.absolutePath}\nFree there: ${mib(free)}", "Куда: ${dest.absolutePath}\nСвободно там: ${mib(free)}",
-                "Куди: ${dest.absolutePath}\nВільно там: ${mib(free)}")
+                "Куди: ${dest.absolutePath}\nВільно там: ${mib(free)}", "安装位置：${dest.absolutePath}\n可用空间：${mib(free)}")
             textSize = 13.5f
             setLineSpacing(0f, 1.15f)
             setTextIsSelectable(true)
@@ -454,12 +454,12 @@ class DmgInstallUi(
                 "Ссылок внутри игры: ${found.links}. В памяти телефона ссылок нет, поэтому каждая ставится копией того, на что " +
                     "указывает (это учтено в размере выше).",
                 "Посилань усередині гри: ${found.links}. У пам'яті телефона посилань немає, тому кожне ставиться копією " +
-                "того, на що вказує (це враховано в розмірі вище)."))
+                "того, на що вказує (це враховано в розмірі вище).", "游戏内的链接：${found.links}。手机存储不支持链接，因此每个链接都会按其指向的内容复制安装（已计入上方大小）。"))
         }
         if (found.skipped.isNotEmpty()) {
             note(tr("${found.skipped.size} link(s) cannot be followed and will be left out; the game may miss them:\n",
                 "Ссылок, по которым нельзя пройти: ${found.skipped.size}. Они будут пропущены, игре их может не хватить:\n",
-                "Посилань, якими не можна пройти: ${found.skipped.size}. Їх буде пропущено, грі їх може забракнути:\n") +
+                "Посилань, якими не можна пройти: ${found.skipped.size}. Їх буде пропущено, грі їх може забракнути:\n", "${found.skipped.size} 个链接无法追踪，将被忽略；游戏可能会缺少这些文件：\n") +
                 found.skipped.take(5).joinToString("\n") + (if (found.skipped.size > 5) "\n…" else ""), Ui.WARN)
         }
         var mode = if (keepOnly || (free >= keepNeeds && free - keepNeeds > 8L * 1024 * 1024 * 1024)) 1 else 0
@@ -470,7 +470,7 @@ class DmgInstallUi(
                     "В этом образе том APFS. Чтение APFS новое, поэтому образ не трогается: игре нужно ${mib(keepNeeds)} " +
                         "свободного места. Если игра потом не запустится, образ останется цел.",
                     "У цьому образі том APFS. Читання APFS нове, тому образ не чіпається: грі потрібно ${mib(keepNeeds)} " +
-                    "вільного місця. Якщо гра потім не запуститься, образ залишиться цілим.")
+                    "вільного місця. Якщо гра потім не запуститься, образ залишиться цілим.", "此镜像包含 APFS 卷。APFS 读取功能较新，因此将完整保留镜像：游戏需要 ${mib(keepNeeds)} 可用空间。如果之后游戏无法启动，镜像仍然还在。")
                 textSize = 13f
                 setLineSpacing(0f, 1.15f)
                 setPadding(0, dp(12), 0, 0)
@@ -479,9 +479,9 @@ class DmgInstallUi(
             val group = android.widget.RadioGroup(activity).apply { setPadding(0, dp(10), 0, 0) }
             val labels = listOf(
                 tr("Use the image up while unpacking (needs ${mib(consumeNeeds)} free)", "Расходовать образ по мере распаковки (нужно ${mib(consumeNeeds)} свободно)",
-                    "Витрачати образ у міру розпакування (потрібно ${mib(consumeNeeds)} вільно)"),
+                    "Витрачати образ у міру розпакування (потрібно ${mib(consumeNeeds)} вільно)", "解包时同时消耗镜像（需要 ${mib(consumeNeeds)} 可用空间）"),
                 tr("Keep the image (needs ${mib(keepNeeds)} free)", "Оставить образ (нужно ${mib(keepNeeds)} свободно)",
-                    "Залишити образ (потрібно ${mib(keepNeeds)} вільно)"),
+                    "Залишити образ (потрібно ${mib(keepNeeds)} вільно)", "保留镜像（需要 ${mib(keepNeeds)} 可用空间）"),
             )
             labels.forEachIndexed { i, label ->
                 group.addView(android.widget.RadioButton(activity).apply {
@@ -499,7 +499,7 @@ class DmgInstallUi(
                     "Образ сжат: игра (${mib(found.bytes)}) больше образа (${mib(found.imageBytes)}). Расходование освобождает " +
                         "только размер самого образа, поэтому разница должна быть свободна.",
                     "Образ стиснуто: гра (${mib(found.bytes)}) більша за образ (${mib(found.imageBytes)}). Витрачання " +
-                    "звільняє лише розмір самого образу, тому різниця має бути вільна."))
+                    "звільняє лише розмір самого образу, тому різниця має бути вільна.", "镜像经过压缩：游戏（${mib(found.bytes)}）比镜像（${mib(found.imageBytes)}）更大。消耗镜像只能释放镜像本身的大小，因此差额部分必须有可用空间。"))
             }
             // What stands between "use the image up" and a lost image: the check made before the first cut.
             if (found.sealed) {
@@ -508,7 +508,7 @@ class DmgInstallUi(
                     "Перед расходованием образ проверяется целиком: по своей контрольной сумме, а каждый файл — по хешам, " +
                         "подписанным издателем. Если что-то не сходится, ничего не меняется.",
                     "Перед витрачанням образ перевіряється повністю: за своєю контрольною сумою, а кожен файл — за хешами, " +
-                    "підписаними видавцем. Якщо щось не сходиться, нічого не змінюється."))
+                    "підписаними видавцем. Якщо щось не сходиться, нічого не змінюється.", "镜像在被消耗前会进行完整校验：对照其自身校验和，并对照发行方签名的哈希逐一校验每个文件。如有任何不符，则不做任何更改。"))
             } else {
                 note(tr("This game carries no publisher's signature. Before the image is used up it is checked against its own " +
                     "checksum only: that the files will be laid out right cannot be checked beforehand. If the image is hard " +
@@ -518,7 +518,7 @@ class DmgInstallUi(
                         "оставьте его.",
                     "У цієї гри немає підпису видавця. Перед витрачанням образ перевіряється лише за своєю контрольною " +
                     "сумою: правильність розкладки файлів заздалегідь перевірити нічим. Якщо образ важко дістати знову — " +
-                    "залиште його."), Ui.WARN)
+                    "залиште його.", "此游戏没有发行方签名。镜像在被消耗前只会对照其自身校验和：无法事先检查文件能否正确展开。如果镜像难以再次获取，请保留它。"), Ui.WARN)
             }
             if (!sameVolume) {
                 content.addView(TextView(activity).apply {
@@ -527,7 +527,7 @@ class DmgInstallUi(
                         "Образ и папка игры на разных накопителях: место под всю игру нужно там, куда она ставится; расходование " +
                             "образа освобождает место только там, где лежит образ.",
                         "Образ і папка гри на різних накопичувачах: місце під усю гру потрібне там, куди вона ставиться; " +
-                        "витрачання образу звільняє місце лише там, де лежить образ.")
+                        "витрачання образу звільняє місце лише там, де лежить образ.", "镜像和游戏文件夹位于不同的存储设备上：游戏在安装位置需要完整的空间；消耗镜像只能释放镜像所在的存储空间。")
                     textSize = 12.5f
                     setLineSpacing(0f, 1.15f)
                     setPadding(0, dp(8), 0, 0)
@@ -536,23 +536,23 @@ class DmgInstallUi(
         }
         AlertDialog.Builder(activity)
             .setTitle(tr("Install $title (${mib(found.bytes)})?", "Установить $title (${mib(found.bytes)})?",
-                "Встановити $title (${mib(found.bytes)})?"))
+                "Встановити $title (${mib(found.bytes)})?", "安装 $title（${mib(found.bytes)}）？"))
             .setView(content)
-            .setNeutralButton(tr("Another folder…", "Другая папка…", "Інша папка…")) { _, _ -> elsewhere() }
-            .setPositiveButton(tr("Install", "Установить", "Встановити")) { _, _ ->
+            .setNeutralButton(tr("Another folder…", "Другая папка…", "Інша папка…", "其他文件夹…")) { _, _ -> elsewhere() }
+            .setPositiveButton(tr("Install", "Установить", "Встановити", "安装")) { _, _ ->
                 val need = if (mode == 0) consumeNeeds else keepNeeds
                 val why = folderProblem(base)
                 if (why != null) {
-                    problem(tr("This folder cannot be used", "Эту папку использовать нельзя", "Цю папку використати не можна"), "${base.absolutePath}: $why")
+                    problem(tr("This folder cannot be used", "Эту папку использовать нельзя", "Цю папку використати не можна", "无法使用此文件夹"), "${base.absolutePath}: $why")
                 } else if (free < need) {
-                    problem(tr("Not enough room", "Не хватает места", "Не вистачає місця"), tr("Free: ${mib(free)}, needed: ${mib(need)}. Choose " +
+                    problem(tr("Not enough room", "Не хватает места", "Не вистачає місця", "空间不足"), tr("Free: ${mib(free)}, needed: ${mib(need)}. Choose " +
                         "another folder with \"Another folder…\", or free some room.", "Свободно: ${mib(free)}, нужно: ${mib(need)}. " +
                         "Выберите другую папку кнопкой «Другая папка…» или освободите место.",
                             "Вільно: ${mib(free)}, потрібно: ${mib(need)}. Виберіть іншу папку кнопкою «Інша папка…» або " +
-                            "звільніть місце."))
+                            "звільніть місце.", "可用：${mib(free)}，需要：${mib(need)}。请通过“其他文件夹…”选择其他文件夹，或清理一些空间。"))
                 } else if (mode == 0) {
                     AlertDialog.Builder(activity)
-                        .setTitle(tr("The image will be destroyed", "Образ будет уничтожен", "Образ буде знищено"))
+                        .setTitle(tr("The image will be destroyed", "Образ будет уничтожен", "Образ буде знищено", "镜像将被销毁"))
                         .setMessage(tr("${image.name} is cut down while the game is unpacked and is gone at the end. It cannot " +
                             "be used for anything else from the first minute on. The installation can be paused, and it " +
                             "continues after the app or the phone restarts; but it cannot be undone: cancelling it later " +
@@ -564,15 +564,15 @@ class DmgInstallUi(
                             "${image.name} вкорочується в міру розпакування гри і в кінці зникає. Уже з першої хвилини " +
                             "використати його для чогось іще не можна. Встановлення можна поставити на паузу, воно " +
                             "продовжиться і після перезапуску застосунку чи телефона; але скасувати його не можна: " +
-                            "скасування пізніше видалить і розпаковану частину, і залишок образу.\n\nГра: ${dest.absolutePath}"))
-                        .setPositiveButton(tr("Install", "Установить", "Встановити")) { _, _ -> begin(image, found, destParent, keep = false) }
-                        .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+                            "скасування пізніше видалить і розпаковану частину, і залишок образу.\n\nГра: ${dest.absolutePath}", "${image.name} 会在解包游戏时逐步缩减，并在结束时消失。从第一分钟起，它就不能再用于其他用途。安装可以暂停，应用或手机重启后也会继续；但无法撤销：之后取消安装会同时删除已解包的部分和镜像剩余的内容。\n\n游戏：${dest.absolutePath}"))
+                        .setPositiveButton(tr("Install", "Установить", "Встановити", "安装")) { _, _ -> begin(image, found, destParent, keep = false) }
+                        .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
                         .show()
                 } else {
                     begin(image, found, destParent, keep = true)
                 }
             }
-            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
             .show()
     }
 
@@ -585,13 +585,13 @@ class DmgInstallUi(
             activity.runOnUiThread {
                 val p = plan.getOrNull()
                 if (p == null) {
-                    problem(tr("This image cannot be installed", "Этот образ установить нельзя", "Цей образ встановити не можна"), plan.exceptionOrNull()?.let { DmgLog.words(it) } ?: "?")
+                    problem(tr("This image cannot be installed", "Этот образ установить нельзя", "Цей образ встановити не можна", "无法安装此镜像"), plan.exceptionOrNull()?.let { DmgLog.words(it) } ?: "?")
                 } else {
                     DmgInstallJob.start(activity, p)
                     // No service keeps this work alive: said once, where the card used to say it all the time.
                     Toast.makeText(activity, tr("Keep the app open while it installs: closed, the installation pauses and continues later.",
                         "Не закрывайте приложение, пока идёт установка: иначе она встанет на паузу и продолжится позже.",
-                        "Не закривайте застосунок, доки триває встановлення: інакше воно стане на паузу й продовжиться пізніше."),
+                        "Не закривайте застосунок, доки триває встановлення: інакше воно стане на паузу й продовжиться пізніше.", "安装期间请保持应用打开：关闭后安装会暂停，之后可继续。"),
                         Toast.LENGTH_LONG).show()
                     onLibraryChanged()
                 }
@@ -653,12 +653,12 @@ class DmgInstallUi(
         val t = if (i.running) job.total else i.total
         val percent = if (t > 0) " · ${d * 100 / t}%" else ""
         return when {
-            i.removing -> tr("Cancelling: deleting what was unpacked…", "Отмена: удаление распакованного…", "Скасування: видалення розпакованого…")
-            job.pausing -> tr("Pausing…", "Ставится на паузу…", "Ставиться на паузу…")
-            i.running && job.phase == DmgInstaller.PHASE_VERIFY -> tr("Checking the image", "Проверка образа", "Перевірка образу") + percent
-            i.running -> tr("Installing", "Установка", "Встановлення") + if (t > 0) " · ${mib(d)} / ${mib(t)}$percent" else ""
-            i.failed -> tr("Stopped: tap for details", "Остановлена: нажмите", "Зупинено: натисніть")
-            else -> tr("Paused", "На паузе", "На паузі") + percent
+            i.removing -> tr("Cancelling: deleting what was unpacked…", "Отмена: удаление распакованного…", "Скасування: видалення розпакованого…", "正在取消：删除已解包的内容…")
+            job.pausing -> tr("Pausing…", "Ставится на паузу…", "Ставиться на паузу…", "正在暂停…")
+            i.running && job.phase == DmgInstaller.PHASE_VERIFY -> tr("Checking the image", "Проверка образа", "Перевірка образу", "正在校验镜像") + percent
+            i.running -> tr("Installing", "Установка", "Встановлення", "正在安装") + if (t > 0) " · ${mib(d)} / ${mib(t)}$percent" else ""
+            i.failed -> tr("Stopped: tap for details", "Остановлена: нажмите", "Зупинено: натисніть", "已停止：点按查看详情")
+            else -> tr("Paused", "На паузе", "На паузі", "已暂停") + percent
         }
     }
 
@@ -684,11 +684,11 @@ class DmgInstallUi(
 
     private fun showStopped(plan: DmgInstaller.Plan) {
         AlertDialog.Builder(activity)
-            .setTitle(tr("The installation stopped", "Установка остановилась", "Встановлення зупинилося"))
+            .setTitle(tr("The installation stopped", "Установка остановилась", "Встановлення зупинилося", "安装已停止"))
             .setMessage((DmgInstallJob.error ?: "") + "\n\n" + plan.dest.absolutePath)
-            .setPositiveButton(tr("Continue", "Продолжить", "Продовжити")) { _, _ -> resume(plan) }
-            .setNeutralButton(tr("Cancel the installation", "Отменить установку", "Скасувати встановлення")) { _, _ -> cancel(plan) }
-            .setNegativeButton(tr("Close", "Закрыть", "Закрити"), null)
+            .setPositiveButton(tr("Continue", "Продолжить", "Продовжити", "继续")) { _, _ -> resume(plan) }
+            .setNeutralButton(tr("Cancel the installation", "Отменить установку", "Скасувати встановлення", "取消安装")) { _, _ -> cancel(plan) }
+            .setNegativeButton(tr("Close", "Закрыть", "Закрити", "关闭"), null)
             .show()
     }
 
@@ -701,15 +701,15 @@ class DmgInstallUi(
         val cut = runCatching { installer().readState().cutStarted }.getOrDefault(false) && !plan.keepImage
         val name = plan.dest.name.removeSuffix(".app")
         AlertDialog.Builder(activity)
-            .setTitle(tr("Cancel the installation?", "Отменить установку?", "Скасувати встановлення?"))
+            .setTitle(tr("Cancel the installation?", "Отменить установку?", "Скасувати встановлення?", "取消安装？"))
             .setMessage(if (cut) tr("The unpacked part of the game AND what is left of ${plan.image.name} will be deleted: " +
                 "the image is already cut and cannot be used again.",
                 "Будут удалены и распакованная часть игры, И остаток ${plan.image.name}: образ уже укорочен, использовать его снова нельзя.",
-                "Буде видалено і розпаковану частину гри, І залишок ${plan.image.name}: образ уже вкорочено, використати його знову не можна.")
+                "Буде видалено і розпаковану частину гри, І залишок ${plan.image.name}: образ уже вкорочено, використати його знову не можна.", "已解包的游戏部分以及 ${plan.image.name} 剩余的内容都将被删除：镜像已被裁剪，无法再次使用。")
             else tr("The unpacked part of the game will be deleted. ${plan.image.name} stays as it is.",
                 "Распакованная часть игры будет удалена. ${plan.image.name} останется как есть.",
-                "Розпаковану частину гри буде видалено. ${plan.image.name} залишиться як є."))
-            .setPositiveButton(tr("Cancel and delete", "Отменить и удалить", "Скасувати й видалити")) { _, _ ->
+                "Розпаковану частину гри буде видалено. ${plan.image.name} залишиться як є.", "已解包的游戏部分将被删除。${plan.image.name} 保持不变。"))
+            .setPositiveButton(tr("Cancel and delete", "Отменить и удалить", "Скасувати й видалити", "取消并删除")) { _, _ ->
                 // Red at once: the card says what is happening while the worker stops and the files go.
                 DmgInstallJob.discarding = name
                 DmgInstallJob.requestPause()
@@ -726,7 +726,7 @@ class DmgInstallUi(
                     }
                 }, "mlr-dmg-cancel").start()
             }
-            .setNegativeButton(tr("Keep installing", "Продолжить установку", "Продовжити встановлення"), null)
+            .setNegativeButton(tr("Keep installing", "Продолжить установку", "Продовжити встановлення", "继续安装"), null)
             .show()
     }
 
@@ -742,7 +742,7 @@ class DmgInstallUi(
         job.finished?.let {
             job.finished = null
             val name = it.name.removeSuffix(".app")
-            Toast.makeText(activity, tr("$name installed", "$name установлена", "$name встановлено"), Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, tr("$name installed", "$name установлена", "$name встановлено", "$name 已安装"), Toast.LENGTH_LONG).show()
             activity.window.decorView.post { onLibraryChanged() }
         }
         if (job.running || job.discarding != null || activity.isFinishing || activity.isDestroyed) return
@@ -750,10 +750,10 @@ class DmgInstallUi(
         val notice = job.notice
         if (error != null && item() == null) {
             job.error = null
-            problem(tr("Installation failed", "Установка не удалась", "Встановлення не вдалося"), error)
+            problem(tr("Installation failed", "Установка не удалась", "Встановлення не вдалося", "安装失败"), error)
         } else if (error == null && notice != null) {
             job.notice = null
-            problem(tr("Installed with a remark", "Установлено с замечанием", "Встановлено із зауваженням"), notice)
+            problem(tr("Installed with a remark", "Установлено с замечанием", "Встановлено із зауваженням", "已安装（有提示）"), notice)
         }
     }
 }

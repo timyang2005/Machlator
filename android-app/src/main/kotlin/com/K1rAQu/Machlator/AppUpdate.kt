@@ -111,7 +111,7 @@ object AppUpdate {
                 ok = true
             } catch (e: Throwable) {
                 Log.w(TAG, "$what: $e")
-                error = if (e is java.net.UnknownHostException) tr("no connection to GitHub", "нет связи с GitHub", "немає зв'язку з GitHub")
+                error = if (e is java.net.UnknownHostException) tr("no connection to GitHub", "нет связи с GitHub", "немає зв'язку з GitHub", "无法连接到 GitHub")
                     else e.message ?: e.toString()
             }
             set(State.IDLE)
@@ -143,7 +143,7 @@ object AppUpdate {
                 when (val code = c.responseCode) {
                     200 -> c.inputStream.bufferedReader().use { it.readText() }
                     403, 429 -> throw IllegalStateException(tr("GitHub takes no more requests for now, try again later",
-                        "GitHub временно не принимает запросы, попробуйте позже", "GitHub тимчасово не приймає запити, спробуйте пізніше"))
+                        "GitHub временно не принимает запросы, попробуйте позже", "GitHub тимчасово не приймає запити, спробуйте пізніше", "GitHub 暂时不再接受请求，请稍后再试"))
                     else -> throw IllegalStateException("GitHub: HTTP $code")
                 }
             } finally {
@@ -161,7 +161,7 @@ object AppUpdate {
             }
             val r = AppRelease.pick(listed, tests, variant(app) ?: "") ?: throw IllegalStateException(
                 tr("the latest release has no APK this app can check", "в последнем релизе нет APK, который можно проверить",
-                    "в останньому релізі немає APK, який можна перевірити"))
+                    "в останньому релізі немає APK, який можна перевірити", "最新版本没有可供此应用校验的 APK"))
             if (testBuilds(app) != tests) return@work  // the channel was changed while GitHub answered: its own check follows
             if (r.sha256 != latest?.sha256) {
                 // Another release than the one downloaded, or the first answer: what lies there is of an older update.
@@ -230,18 +230,18 @@ object AppUpdate {
     private fun verify(ctx: Context, f: File, r: AppRelease) {
         if (f.length() != r.size || SteamRuntimePackage.sha256(f) != r.sha256) throw IllegalStateException(
             tr("the download is damaged (its checksum differs from GitHub's)", "загрузка повреждена (контрольная сумма не совпала с GitHub)",
-                "завантаження пошкоджене (контрольна сума не збіглася з GitHub)"))
+                "завантаження пошкоджене (контрольна сума не збіглася з GitHub)", "下载文件已损坏（校验和与 GitHub 上的不一致）"))
         val pm = ctx.packageManager
         val theirs = pm.getPackageArchiveInfo(f.path, PackageManager.GET_SIGNING_CERTIFICATES)
         val ours = pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         if (theirs == null || theirs.packageName != ctx.packageName) throw IllegalStateException(
-            tr("the file is not a Machlator APK", "файл не является APK Machlator", "файл не є APK Machlator"))
+            tr("the file is not a Machlator APK", "файл не является APK Machlator", "файл не є APK Machlator", "该文件不是 Machlator APK"))
         if (signers(theirs).isEmpty() || signers(theirs) != signers(ours)) throw IllegalStateException(
             tr("the release is signed with another key than this copy: Android would refuse it",
                 "релиз подписан другим ключом, чем эта копия: Android его не установит",
-                "реліз підписаний іншим ключем, ніж ця копія: Android його не встановить"))
+                "реліз підписаний іншим ключем, ніж ця копія: Android його не встановить", "该版本使用的签名密钥与当前安装版本不同：Android 会拒绝安装"))
         if (theirs.longVersionCode <= ours.longVersionCode) throw IllegalStateException(
-            tr("the release is not newer than this copy", "релиз не новее этой копии", "реліз не новіший за цю копію"))
+            tr("the release is not newer than this copy", "релиз не новее этой копии", "реліз не новіший за цю копію", "该版本并不比当前版本新"))
     }
 
     /** Gives the downloaded APK to Android, which shows its own question; the app is closed by the installation. */
@@ -289,7 +289,7 @@ object AppUpdate {
                     .onFailure { error = it.message ?: it.toString() }
             }
             PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> {}  // the player said no: the button stays
-            else -> error = tr("Android did not install the update: ", "Android не установил обновление: ", "Android не встановив оновлення: ") +
+            else -> error = tr("Android did not install the update: ", "Android не установил обновление: ", "Android не встановив оновлення: ", "Android 未能安装更新：") +
                 (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "$status")
         }
         // The question is Android's from here on; it can also be left without an answer, so the button works again.

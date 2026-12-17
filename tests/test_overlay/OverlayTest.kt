@@ -8,7 +8,7 @@ import kotlin.system.exitProcess
 
 /** The launcher's tr() lives in L10n.kt (Android); the test can read either language. */
 var russian = false
-fun tr(en: String, ru: String, @Suppress("UNUSED_PARAMETER") uk: String? = null): String = if (russian) ru else en
+fun tr(en: String, ru: String, @Suppress("UNUSED_PARAMETER") uk: String? = null, @Suppress("UNUSED_PARAMETER") zh: String? = null): String = if (russian) ru else en
 
 private var failed = 0
 private var passed = 0

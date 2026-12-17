@@ -289,7 +289,12 @@ class MacBundle(
     val problemRu: String? = null,
     /** [problem] in Ukrainian, the same way. */
     val problemUk: String? = null,
+    /** [problem] in Simplified Chinese, the same way. */
+    val problemZh: String? = null,
 )
+
+/** One problem text in every interface language the launcher speaks (null where that language has none). */
+private data class ProblemText(val en: String?, val ru: String?, val uk: String?, val zh: String?)
 
 object MacBundles {
     const val MAX_DEPTH = 4
@@ -497,31 +502,37 @@ object MacBundles {
         // The second check beside the executable's: an arm64 executable may be a wrapper running Windows code.
         val wrapper = runCatching { WrapperCheck.checkOnDisk(app, dataRoot) }.getOrNull()
         val shownExe = exe?.name ?: exeName
-        // English (the log, the tests) and Russian (the launcher's other language) side by side: this file knows no
-        // interface language, the screen picks one. The wrapper's Russian text is the library entry's (shownProblem).
-        val (problem, problemRu, problemUk) = when {
-            script != null && launch == null -> Triple("the launch script ${script.name} could not be read",
+        // English (the log, the tests) and the launcher's other languages side by side: this file knows no interface
+        // language, the screen picks one. The wrapper's texts are the library entry's (shownProblem).
+        val (problem, problemRu, problemUk, problemZh) = when {
+            script != null && launch == null -> ProblemText("the launch script ${script.name} could not be read",
                 "скрипт запуска ${script.name} не удалось прочитать",
-                "скрипт запуску ${script.name} не вдалося прочитати")
-            script != null && launch?.executable == null -> Triple("the launch script ${script.name} starts no executable that could be found",
+                "скрипт запуску ${script.name} не вдалося прочитати",
+                "无法读取启动脚本 ${script.name}")
+            script != null && launch?.executable == null -> ProblemText("the launch script ${script.name} starts no executable that could be found",
                 "скрипт запуска ${script.name} не запускает ни одного исполняемого файла, который удалось найти",
-                "скрипт запуску ${script.name} не запускає жодного виконуваного файлу, який вдалося знайти")
-            script != null && exe == null -> Triple("the launch script ${script.name} starts ${launch?.executable?.substringAfterLast('/')}, which is missing",
+                "скрипт запуску ${script.name} не запускає жодного виконуваного файлу, який вдалося знайти",
+                "启动脚本 ${script.name} 未启动任何可找到的可执行文件")
+            script != null && exe == null -> ProblemText("the launch script ${script.name} starts ${launch?.executable?.substringAfterLast('/')}, which is missing",
                 "скрипт запуска ${script.name} запускает ${launch?.executable?.substringAfterLast('/')}, но этого файла нет",
-                "скрипт запуску ${script.name} запускає ${launch?.executable?.substringAfterLast('/')}, але цього файлу немає")
-            exeName == null && script == null -> Triple("Info.plist names no executable (CFBundleExecutable)",
+                "скрипт запуску ${script.name} запускає ${launch?.executable?.substringAfterLast('/')}, але цього файлу немає",
+                "启动脚本 ${script.name} 启动了 ${launch?.executable?.substringAfterLast('/')}，但该文件缺失")
+            exeName == null && script == null -> ProblemText("Info.plist names no executable (CFBundleExecutable)",
                 "в Info.plist не указан исполняемый файл (CFBundleExecutable)",
-                "в Info.plist не вказано виконуваний файл (CFBundleExecutable)")
-            exe == null -> Triple("the executable Contents/MacOS/$exeName is missing",
+                "в Info.plist не вказано виконуваний файл (CFBundleExecutable)",
+                "Info.plist 未指定可执行文件（CFBundleExecutable）")
+            exe == null -> ProblemText("the executable Contents/MacOS/$exeName is missing",
                 "нет исполняемого файла Contents/MacOS/$exeName",
-                "немає виконуваного файлу Contents/MacOS/$exeName")
-            !arch.isMachO -> Triple("$shownExe is not a Mach-O executable", "$shownExe — не исполняемый файл Mach-O",
-                "$shownExe — не виконуваний файл Mach-O")
-            !arch.hasArm64 -> Triple("the executable${if (script != null) " $shownExe (started by ${script.name})" else ""} is ${arch.describe()} only: an Apple Silicon (arm64) build is needed",
+                "немає виконуваного файлу Contents/MacOS/$exeName",
+                "缺少可执行文件 Contents/MacOS/$exeName")
+            !arch.isMachO -> ProblemText("$shownExe is not a Mach-O executable", "$shownExe — не исполняемый файл Mach-O",
+                "$shownExe — не виконуваний файл Mach-O", "$shownExe 不是 Mach-O 可执行文件")
+            !arch.hasArm64 -> ProblemText("the executable${if (script != null) " $shownExe (started by ${script.name})" else ""} is ${arch.describe()} only: an Apple Silicon (arm64) build is needed",
                 "исполняемый файл${if (script != null) " $shownExe (его запускает ${script.name})" else ""} собран только под ${arch.describe()}: нужна сборка для Apple Silicon (arm64)",
-                "виконуваний файл${if (script != null) " $shownExe (його запускає ${script.name})" else ""} зібрано лише під ${arch.describe()}: потрібна збірка для Apple Silicon (arm64)")
-            wrapper != null -> Triple(WrapperCheck.problemText(wrapper), null, null)
-            else -> Triple(null, null, null)
+                "виконуваний файл${if (script != null) " $shownExe (його запускає ${script.name})" else ""} зібрано лише під ${arch.describe()}: потрібна збірка для Apple Silicon (arm64)",
+                "可执行文件${if (script != null) " $shownExe（由 ${script.name} 启动）" else ""} 仅支持 ${arch.describe()} 架构：需要 Apple Silicon（arm64）构建")
+            wrapper != null -> ProblemText(WrapperCheck.problemText(wrapper), null, null, null)
+            else -> ProblemText(null, null, null, null)
         }
         return MacBundle(
             appDir = app.absoluteFile,
@@ -541,6 +552,7 @@ object MacBundles {
             launch = launch?.takeIf { exe != null },
             problemRu = problemRu,
             problemUk = problemUk,
+            problemZh = problemZh,
         )
     }
 

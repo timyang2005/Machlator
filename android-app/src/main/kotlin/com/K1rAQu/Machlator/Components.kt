@@ -28,8 +28,8 @@ object Components {
     fun installDriver(activity: Activity, uri: Uri, then: (DriverStore.Driver?) -> Unit) {
         val name = displayName(activity, uri)
         val progress = AlertDialog.Builder(activity)
-            .setTitle(tr("Installing the driver", "Установка драйвера", "Встановлення драйвера"))
-            .setMessage(tr("Unpacking $name…", "Распаковка $name…", "Розпакування $name…"))
+            .setTitle(tr("Installing the driver", "Установка драйвера", "Встановлення драйвера", "正在安装驱动"))
+            .setMessage(tr("Unpacking $name…", "Распаковка $name…", "Розпакування $name…", "正在解压 $name…"))
             .setCancelable(false)
             .show()
         Thread {
@@ -38,11 +38,11 @@ object Components {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 progress.dismiss()
                 result.onSuccess { d ->
-                    Toast.makeText(activity, tr("Installed: ${d.name}", "Установлен: ${d.name}", "Встановлено: ${d.name}"), Toast.LENGTH_LONG).show()
+                    Toast.makeText(activity, tr("Installed: ${d.name}", "Установлен: ${d.name}", "Встановлено: ${d.name}", "已安装：${d.name}"), Toast.LENGTH_LONG).show()
                     then(d)
                 }.onFailure { e ->
                     AlertDialog.Builder(activity)
-                        .setTitle(tr("Could not install", "Не удалось установить", "Не вдалося встановити"))
+                        .setTitle(tr("Could not install", "Не удалось установить", "Не вдалося встановити", "无法安装"))
                         .setMessage("$name\n\n${e.message ?: e.javaClass.simpleName}")
                         .setPositiveButton("OK", null)
                         .show()
@@ -54,20 +54,20 @@ object Components {
 
     fun confirmDeleteDriver(activity: Activity, d: DriverStore.Driver, then: () -> Unit) {
         AlertDialog.Builder(activity)
-            .setTitle(tr("Delete the driver?", "Удалить драйвер?", "Видалити драйвер?"))
+            .setTitle(tr("Delete the driver?", "Удалить драйвер?", "Видалити драйвер?", "删除驱动？"))
             .setMessage(tr("${d.name}\n\nThe driver's files will be deleted from the app's storage. Games that use it " +
                 "go back to the system driver.",
                 "${d.name}\n\nФайлы драйвера будут удалены из памяти приложения. Игры, которые его используют, " +
                     "вернутся на системный драйвер.",
                 "${d.name}\n\nФайли драйвера буде видалено з пам'яті застосунку. Ігри, які його використовують, " +
-                "повернуться на системний драйвер."))
-            .setPositiveButton(tr("Delete", "Удалить", "Видалити")) { _, _ ->
+                "повернуться на системний драйвер.", "${d.name}\n\n将从应用存储中删除该驱动的文件。使用该驱动的游戏将改回系统驱动。"))
+            .setPositiveButton(tr("Delete", "Удалить", "Видалити", "删除")) { _, _ ->
                 if (!DriverStore.delete(activity, d.id)) {
-                    Toast.makeText(activity, tr("Could not delete", "Не удалось удалить", "Не вдалося видалити"), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, tr("Could not delete", "Не удалось удалить", "Не вдалося видалити", "无法删除"), Toast.LENGTH_SHORT).show()
                 }
                 then()
             }
-            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
             .show()
     }
 
@@ -79,27 +79,27 @@ object Components {
                 val dir = GameLibrary.sharedLsfgDir(activity).apply { mkdirs() }
                 val tmp = File(dir, "Lossless.dll.tmp")
                 activity.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                    ?: error(tr("the file cannot be opened", "файл не открывается", "файл не відкривається"))
+                    ?: error(tr("the file cannot be opened", "файл не открывается", "файл не відкривається", "无法打开文件"))
                 val head = ByteArray(2)
                 tmp.inputStream().use { it.read(head) }
                 if (tmp.length() < 64 * 1024 || head[0] != 'M'.code.toByte() || head[1] != 'Z'.code.toByte()) {
                     tmp.delete()
                     error(tr("this is not Lossless.dll (no MZ header, or the file is too small)",
                         "это не Lossless.dll (нет заголовка MZ или файл слишком мал)",
-                        "це не Lossless.dll (немає заголовка MZ або файл замалий)"))
+                        "це не Lossless.dll (немає заголовка MZ або файл замалий)", "这不是 Lossless.dll（缺少 MZ 文件头，或文件过小）"))
                 }
                 val target = lsfgDll(activity)
                 target.delete()
                 // The translated shaders belong to the previous file.
                 File(dir, "shaders.cache").delete()
-                if (!tmp.renameTo(target)) error(tr("could not save the file", "не удалось сохранить файл", "не вдалося зберегти файл"))
+                if (!tmp.renameTo(target)) error(tr("could not save the file", "не удалось сохранить файл", "не вдалося зберегти файл", "无法保存文件"))
                 target.length()
             }
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 result.onSuccess { size ->
                     Toast.makeText(activity, tr("$name installed (${sizeText(size)})", "$name установлен (${sizeText(size)})",
-                        "$name встановлено (${sizeText(size)})"),
+                        "$name встановлено (${sizeText(size)})", "$name 已安装（${sizeText(size)}）"),
                         Toast.LENGTH_LONG).show()
                 }.onFailure { e ->
                     AlertDialog.Builder(activity).setTitle("Lossless.dll").setMessage("$name: ${e.message}")
@@ -117,18 +117,18 @@ object Components {
     /** Asks first, like the drivers: the file is the player's own and has to be found again to bring LSFG back. */
     fun confirmDeleteLsfg(activity: Activity, then: () -> Unit) {
         AlertDialog.Builder(activity)
-            .setTitle(tr("Delete Lossless.dll?", "Удалить Lossless.dll?", "Видалити Lossless.dll?"))
+            .setTitle(tr("Delete Lossless.dll?", "Удалить Lossless.dll?", "Видалити Lossless.dll?", "删除 Lossless.dll？"))
             .setMessage(tr("The file and the shaders translated from it will be deleted from the app's storage. LSFG frame " +
                 "generation will be unavailable until the file is chosen again.",
                 "Файл и переведённые из него шейдеры будут удалены из памяти приложения. Генерация кадров LSFG будет " +
                     "недоступна, пока файл не выбран снова.",
                 "Файл і перекладені з нього шейдери буде видалено з пам'яті застосунку. Генерація кадрів LSFG буде " +
-                "недоступна, доки файл не вибрано знову."))
-            .setPositiveButton(tr("Delete", "Удалить", "Видалити")) { _, _ ->
+                "недоступна, доки файл не вибрано знову.", "该文件及由其转换的着色器将从应用存储中删除。在重新选择文件之前，LSFG 帧生成将不可用。"))
+            .setPositiveButton(tr("Delete", "Удалить", "Видалити", "删除")) { _, _ ->
                 deleteLsfg(activity)
                 then()
             }
-            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати"), null)
+            .setNegativeButton(tr("Cancel", "Отмена", "Скасувати", "取消"), null)
             .show()
     }
 
@@ -166,7 +166,7 @@ object Components {
                 val dir = target.parentFile!!.apply { mkdirs() }
                 val tmp = File(dir, "fsr4.mlrnn.tmp")
                 activity.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                    ?: error(tr("the file cannot be opened", "файл не открывается", "файл не відкривається"))
+                    ?: error(tr("the file cannot be opened", "файл не открывается", "файл не відкривається", "无法打开文件"))
                 val head = ByteArray(FSR4_HEADER)
                 val n = tmp.inputStream().use { it.read(head) }
                 val version = if (n == FSR4_HEADER) {
@@ -176,23 +176,23 @@ object Components {
                 if (n != FSR4_HEADER || !head.copyOfRange(0, 8).contentEquals(FSR4_MAGIC)) {
                     tmp.delete()
                     error(tr("this is not an FSR 4 package (no MLRNN01 signature)", "это не пакет FSR 4 (нет подписи MLRNN01)",
-                        "це не пакет FSR 4 (немає підпису MLRNN01)"))
+                        "це не пакет FSR 4 (немає підпису MLRNN01)", "这不是 FSR 4 包（缺少 MLRNN01 签名）"))
                 }
                 if (version != 1) {
                     tmp.delete()
                     error(tr("package version $version is not supported (this build reads 1)",
                         "версия пакета $version не поддерживается (эта сборка читает 1)",
-                        "версія пакета $version не підтримується (ця збірка читає 1)"))
+                        "версія пакета $version не підтримується (ця збірка читає 1)", "不支持包版本 $version（此构建仅支持版本 1）"))
                 }
                 target.delete()
-                if (!tmp.renameTo(target)) error(tr("could not save the file", "не удалось сохранить файл", "не вдалося зберегти файл"))
+                if (!tmp.renameTo(target)) error(tr("could not save the file", "не удалось сохранить файл", "не вдалося зберегти файл", "无法保存文件"))
                 target.length()
             }
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                 result.onSuccess { size ->
                     Toast.makeText(activity, tr("$name installed (${sizeText(size)})", "$name установлен (${sizeText(size)})",
-                        "$name встановлено (${sizeText(size)})"),
+                        "$name встановлено (${sizeText(size)})", "$name 已安装（${sizeText(size)}）"),
                         Toast.LENGTH_LONG).show()
                 }.onFailure { e ->
                     AlertDialog.Builder(activity).setTitle("FSR 4").setMessage("$name: ${e.message}")

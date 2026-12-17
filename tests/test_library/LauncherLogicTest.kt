@@ -208,15 +208,18 @@ fun libraryIdsTests() {
 
 fun runningGameNoticeTests() {
     // 0.2.26: the ongoing notification named Cyberpunk 2077 for every game (Frostpunk 2 was the report).
-    val en = { e: String, _: String, _: String -> e }
-    val ru = { _: String, r: String, _: String -> r }
-    val uk = { _: String, _: String, u: String -> u }
+    val en = { e: String, _: String, _: String, _: String -> e }
+    val ru = { _: String, r: String, _: String, _: String -> r }
+    val uk = { _: String, _: String, u: String, _: String -> u }
+    val zh = { _: String, _: String, _: String, z: String -> z }
     eq("notice: title is the running game", RunningGameNotice.title("Frostpunk 2"), "Frostpunk 2")
     eq("notice: another game, its own title", RunningGameNotice.title("Lies of P"), "Lies of P")
     eq("notice: text names the app, not a game", RunningGameNotice.text("Frostpunk 2", en), "Running in Machlator")
     eq("notice: Russian text", RunningGameNotice.text("Frostpunk 2", ru), "Запущена в Machlator")
     eq("notice: Ukrainian text", RunningGameNotice.text("Frostpunk 2", uk), "Запущено в Machlator")
     eq("notice: unknown name, generic Ukrainian text", RunningGameNotice.text(null, uk), "Гру запущено")
+    eq("notice: Chinese text", RunningGameNotice.text("Frostpunk 2", zh), "正在 Machlator 中运行")
+    eq("notice: unknown name, generic Chinese text", RunningGameNotice.text(null, zh), "游戏正在运行")
     for (g in listOf("Frostpunk 2", "Stray", "Saleblazers", "", null)) {
         val all = RunningGameNotice.title(g) + " " + RunningGameNotice.text(g, en) + " " + RunningGameNotice.text(g, ru)
         check("notice: no other game named for <$g>", !all.contains("Cyberpunk"), all)

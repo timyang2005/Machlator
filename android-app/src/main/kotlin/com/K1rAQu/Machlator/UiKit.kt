@@ -265,7 +265,7 @@ class UiKit(private val ctx: Context, private val touch: Boolean = false, privat
         box.addView(BusyBar(ctx), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(6)).apply { topMargin = dp(16) })
         val d = dialog(activity, box, cancelable = onCancel != null)
         if (onCancel != null) {
-            box.addView(ghost(tr("Cancel", "Отмена", "Скасувати"), Ui.MUTED) { d.cancel() }, full(View(ctx), 16))
+            box.addView(ghost(tr("Cancel", "Отмена", "Скасувати", "取消"), Ui.MUTED) { d.cancel() }, full(View(ctx), 16))
             d.setOnCancelListener { onCancel() }
         }
         return d
@@ -422,7 +422,7 @@ class UiKit(private val ctx: Context, private val touch: Boolean = false, privat
 
     /** A long explanation of a setting, folded under "More" so the page stays short. */
     fun help(text: String, open: Boolean = false, onToggle: (Boolean) -> Unit = {}): LinearLayout =
-        fold(tr("More", "Подробнее", "Докладніше"), body(text, Ui.MUTED, 12.5f).apply { setPadding(0, 0, 0, dp(2)) }, open, quiet = true, onToggle = onToggle)
+        fold(tr("More", "Подробнее", "Докладніше", "更多"), body(text, Ui.MUTED, 12.5f).apply { setPadding(0, 0, 0, dp(2)) }, open, quiet = true, onToggle = onToggle)
 
     fun row(vararg views: View, gap: Int = 8): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL

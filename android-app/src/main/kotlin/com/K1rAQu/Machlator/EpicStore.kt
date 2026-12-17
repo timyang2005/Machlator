@@ -95,7 +95,7 @@ object EpicStore {
     private fun validNow(ctx: Context): EpicSession.Tokens {
         access?.let { if (it.accessExpiresAt - System.currentTimeMillis() > 5 * 60_000) return it }
         return locked(ctx) {
-            val kept = readKept(ctx) ?: throw IllegalStateException(tr("Not signed in to Epic", "Нет входа в Epic", "Немає входу в Epic"))
+            val kept = readKept(ctx) ?: throw IllegalStateException(tr("Not signed in to Epic", "Нет входа в Epic", "Немає входу в Epic", "未登录 Epic"))
             try {
                 session.refresh(kept.refresh).also { keep(ctx, it) }
             } catch (e: EpicSession.HttpError) {
@@ -106,7 +106,7 @@ object EpicStore {
                     auth = Auth.SIGNED_OUT
                     changed()
                 }
-                throw IllegalStateException(tr("Epic did not renew the sign-in: ", "Epic не продлил вход: ", "Epic не продовжив вхід: ") + e.message)
+                throw IllegalStateException(tr("Epic did not renew the sign-in: ", "Epic не продлил вход: ", "Epic не продовжив вхід: ", "Epic 未能续期登录：") + e.message)
             }
         }
     }
@@ -402,7 +402,7 @@ object EpicStore {
     private val preparer = StoreJob.Preparer { ctx, job, done ->
         val game = games.firstOrNull { it.appName == job.id }
         if (game == null) done(null, null, tr("The game is no longer in the list: refresh the library", "Игры уже нет в списке: обновите список",
-            "Гри вже немає у списку: оновіть список"))
+            "Гри вже немає у списку: оновіть список", "游戏已不在列表中：请刷新游戏库"))
         else worker("resume") {
             try {
                 val p = prepareNow(ctx.applicationContext, game, File(job.dest), job.prep, adopt = false)
