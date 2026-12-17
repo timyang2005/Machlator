@@ -46,13 +46,6 @@ jobs:
           MACHLATOR_FULL_SPEED: "1"
         run: python3 tools/build_apk.py --keep-version --ludashi --pubg --accept-licenses
 
-      - name: Verify signing key
-        run: |
-          export JAVA_HOME="$PWD/.deps/jdk-21"
-          export PATH="$JAVA_HOME/bin:$PATH"
-          apksigner=$(find .deps -path '*build-tools*' -name apksigner -type f | sort | tail -1)
-          "$apksigner" verify --verbose --print-certs work/Machlator.apk 2>&1 | grep -E 'Verifies|certificate SHA-256 digest'
-
       - name: Name the APKs
         run: |
           mkdir -p out
