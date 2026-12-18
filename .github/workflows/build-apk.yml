@@ -24,10 +24,15 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    env:
-      VERSION: 0.4.25
     steps:
       - uses: actions/checkout@v4
+
+      - name: Read upstream version
+        id: meta
+        run: |
+          version=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android-app/build.gradle.kts | head -n1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Toolchain cache (JDK, Kotlin, Android SDK / NDK)
         uses: actions/cache@v4
@@ -47,6 +52,8 @@ jobs:
         run: python3 tools/build_apk.py --keep-version --ludashi --pubg --accept-licenses
 
       - name: Name the APKs
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           mkdir -p out
           cp work/Machlator.apk "out/Machlator-${VERSION}-zh.apk"
@@ -65,9 +72,14 @@ jobs:
       - name: Publish pre-release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           if gh release view zh-apk -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload zh-apk out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" --clobber
+            for a in $(gh release view zh-apk -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+              gh release delete-asset zh-apk "$a" -R "$GITHUB_REPOSITORY" -y || true
+            done
+            gh release edit zh-apk -R "$GITHUB_REPOSITORY" --title "Machlator ${VERSION} 简体中文构建"
+            gh release upload zh-apk out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY"
           else
             gh release create zh-apk out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
