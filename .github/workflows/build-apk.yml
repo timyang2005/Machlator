@@ -1,3 +1,4 @@
+# Simplified Chinese APK builds for the fork, signed with the committed fixed keystore.
 name: Build Chinese APKs
 
 on:
