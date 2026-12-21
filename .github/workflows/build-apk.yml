@@ -1,4 +1,5 @@
 # Simplified Chinese APK builds for the fork, signed with the committed fixed keystore.
+# Build trigger: 0.5.44 (445)
 name: Build Chinese APKs
 
 on:
