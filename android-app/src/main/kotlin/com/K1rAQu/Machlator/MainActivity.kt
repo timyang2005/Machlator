@@ -624,48 +624,48 @@ class MainActivity : Activity() {
             RuntimeSwitch("MACHLATOR_BUILD_ALL_PIPELINES", "1", tr(
                 "Builds every pipeline the game makes at once, as before. Without this, those it never drew with in earlier runs wait until it draws with them. To compare loading time and new things that appear late.",
                 "Собирает сразу все пайплайны, которые создаёт игра, как раньше. Без этого те, которыми она в прошлых запусках не рисовала, ждут, пока понадобятся. Чтобы сравнить время загрузки и то, не появляются ли новые объекты с опозданием.",
-                "Збирає одразу всі пайплайни, які створює гра, як раніше. Без цього ті, якими вона в минулих запусках не малювала, чекають, доки знадобляться. Щоб порівняти час завантаження й те, чи не з'являються нові об'єкти із запізненням.")),
+                "Збирає одразу всі пайплайни, які створює гра, як раніше. Без цього ті, якими вона в минулих запусках не малювала, чекають, доки знадобляться. Щоб порівняти час завантаження й те, чи не з'являються нові об'єкти із запізненням.", "像以前一样，立即构建游戏创建的每个管线。关闭后，之前运行中从未用于绘制的管线会等到游戏真正使用时才构建。用于对比加载时间以及较晚出现的新内容。")),
             RuntimeSwitch("MACHLATOR_DRAW_TRAIL", "1", tr(
                 "A test for games that end because the graphics chip hangs: the log then names the object it stopped at. Leave \"GPU breadcrumbs\" off. Fewer frames per second.",
                 "Проверка для игр, которые закрываются из-за зависания видеокарты: в логе будет объект, на котором она остановилась. «GPU breadcrumbs» не включайте. Кадров в секунду меньше.",
-                "Перевірка для ігор, які закриваються через зависання відеокарти: у лозі буде об'єкт, на якому вона зупинилася. «GPU breadcrumbs» не вмикайте. Кадрів за секунду менше.")),
+                "Перевірка для ігор, які закриваються через зависання відеокарти: у лозі буде об'єкт, на якому вона зупинилася. «GPU breadcrumbs» не вмикайте. Кадрів за секунду менше.", "用于排查因显卡芯片挂起而结束的游戏：日志会指出它卡在哪个对象上。请勿开启“GPU breadcrumbs”。帧率会降低。")),
             GameProfiles.hangsWithLrz(game.bundleId).let { itself ->
                 RuntimeSwitch(RuntimeVars.TURNIP_NOLRZ, if (itself) "0" else "1", if (itself) tr(
                     "On by default for this game: Turnip's LRZ (an early depth test) is off, because with it the graphics chip hangs and the game closes. Untick to compare with another version of Turnip. No effect on Qualcomm's driver.",
                     "Для этой игры включено по умолчанию: LRZ (ранний тест глубины) в Turnip отключён, потому что с ним видеокарта зависает и игра закрывается. Снимите галочку, чтобы проверить другую версию Turnip. На драйвер Qualcomm не влияет.",
-                    "Для цієї гри типово увімкнено: LRZ (ранній тест глибини) у Turnip вимкнено, бо з ним відеокарта зависає і гра закривається. Зніміть позначку, щоб перевірити іншу версію Turnip. На драйвер Qualcomm не впливає.") else tr(
+                    "Для цієї гри типово увімкнено: LRZ (ранній тест глибини) у Turnip вимкнено, бо з ним відеокарта зависає і гра закривається. Зніміть позначку, щоб перевірити іншу версію Turnip. На драйвер Qualcomm не впливає.", "此游戏默认开启：关闭 Turnip 的 LRZ（早期深度测试），因为开启后显卡芯片会挂起并导致游戏关闭。取消勾选可与其他版本的 Turnip 进行对比。对高通驱动无效。") else tr(
                     "Turns off Turnip's LRZ (an early depth test). Try it if a game closes because the graphics chip hangs; it may run slower. No effect on Qualcomm's driver.",
                     "Отключает LRZ (ранний тест глубины) в Turnip. Попробуйте, если игра закрывается из-за зависания видеокарты; может идти медленнее. На драйвер Qualcomm не влияет.",
-                    "Вимикає LRZ (ранній тест глибини) у Turnip. Спробуйте, якщо гра закривається через зависання відеокарти; може йти повільніше. На драйвер Qualcomm не впливає."), onByDefault = itself)
+                    "Вимикає LRZ (ранній тест глибини) у Turnip. Спробуйте, якщо гра закривається через зависання відеокарти; може йти повільніше. На драйвер Qualcomm не впливає.", "关闭 Turnip 的 LRZ（早期深度测试）。如果游戏因显卡芯片挂起而关闭，可以尝试开启；可能会运行得更慢。对高通驱动无效。"), onByDefault = itself)
             },
             RuntimeSwitch("MACHLATOR_TURNIP_NO_OVERLAP", "1", tr(
                 "A test for games that lose the graphics chip on Turnip: pixel shaders get separate registers for what comes in and what goes out. Our copy of the driver is changed for this run only. No effect on Qualcomm's driver.",
                 "Проверка для игр, в которых на Turnip отваливается видеокарта: входные и выходные данные пиксельных шейдеров не делят одни и те же регистры. Меняется только наша копия драйвера и только на этот запуск. На драйвер Qualcomm не влияет.",
-                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта: вхідні й вихідні дані піксельних шейдерів не ділять одні й ті самі регістри. Змінюється лише наша копія драйвера й лише на цей запуск. На драйвер Qualcomm не впливає.")),
+                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта: вхідні й вихідні дані піксельних шейдерів не ділять одні й ті самі регістри. Змінюється лише наша копія драйвера й лише на цей запуск. На драйвер Qualcomm не впливає.", "用于排查在 Turnip 上丢失显卡芯片的游戏：像素着色器的输入与输出使用各自独立的寄存器。仅在本次运行中修改我们的驱动副本。对高通驱动无效。")),
             RuntimeSwitch("MACHLATOR_TURNIP_ONE_WAVE", "1", tr(
                 "The stricter form of the test above, if the game is still lost with it: each core of the graphics chip works on one group of pixels at a time. Can be much slower.",
                 "Более строгая проверка, если с предыдущей галочкой видеокарта всё равно отваливается: каждое ядро видеокарты обрабатывает только одну группу пикселей за раз. Может быть намного медленнее.",
-                "Суворіша перевірка, якщо з попередньою позначкою відеокарта все одно відвалюється: кожне ядро відеокарти обробляє лише одну групу пікселів за раз. Може бути значно повільніше.")),
+                "Суворіша перевірка, якщо з попередньою позначкою відеокарта все одно відвалюється: кожне ядро відеокарти обробляє лише одну групу пікселів за раз. Може бути значно повільніше.", "上一项测试的更严格形式，如果开启后游戏仍会丢失显卡芯片：显卡的每个核心一次只处理一组像素。可能会慢很多。")),
             RuntimeSwitch("MACHLATOR_TURNIP_HELPER_TEX", "0", tr(
                 "On by default (Turnip, Adreno 8xx): pixel shaders keep their helper pixels until after the last texture read. Stock Turnip ends them earlier and the graphics chip is lost on the reads after that (Resident Evil Village's new game). Untick to compare. Shaders are compiled again once. No effect on Qualcomm's driver.",
                 "По умолчанию включено (Turnip, Adreno 8xx): пиксельные шейдеры держат вспомогательные пиксели до последнего чтения текстуры. Стоковый Turnip отключает их раньше, и на чтениях после этого видеокарта падает (новая игра в Resident Evil Village). Снимите галочку для сравнения. Шейдеры один раз соберутся заново. На драйвер Qualcomm не влияет.",
-                "Типово увімкнено (Turnip, Adreno 8xx): піксельні шейдери тримають допоміжні пікселі до останнього читання текстури. Стоковий Turnip вимикає їх раніше, і на читаннях після цього відеокарта падає (нова гра в Resident Evil Village). Зніміть позначку для порівняння. Шейдери один раз зберуться заново. На драйвер Qualcomm не впливає."), onByDefault = true),
+                "Типово увімкнено (Turnip, Adreno 8xx): піксельні шейдери тримають допоміжні пікселі до останнього читання текстури. Стоковий Turnip вимикає їх раніше, і на читаннях після цього відеокарта падає (нова гра в Resident Evil Village). Зніміть позначку для порівняння. Шейдери один раз зберуться заново. На драйвер Qualcomm не впливає.", "默认开启（Turnip，Adreno 8xx）：像素着色器会保留辅助像素直到最后一次纹理读取之后。原版 Turnip 会更早结束辅助像素，导致之后的纹理读取时丢失显卡芯片（《生化危机：村庄》新游戏）。取消勾选可进行对比。着色器会重新编译一次。对高通驱动无效。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_TURNIP_NO_SCALAR_ALU", "1", tr(
                 "A test for games that lose the graphics chip on Turnip (Adreno 7xx / 8xx): the shader compiler keeps values that are the same for a whole group of pixels in ordinary registers, not in the group's shared ones. Shaders are compiled again into a cache of their own, and may run slower. No effect on Qualcomm's driver.",
                 "Проверка для игр, в которых на Turnip отваливается видеокарта (Adreno 7xx / 8xx): компилятор шейдеров держит значения, общие для всей группы пикселей, в обычных регистрах, а не в общих регистрах группы. Шейдеры собираются заново в отдельный кэш и могут работать медленнее. На драйвер Qualcomm не влияет.",
-                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта (Adreno 7xx / 8xx): компілятор шейдерів тримає значення, спільні для всієї групи пікселів, у звичайних регістрах, а не в спільних регістрах групи. Шейдери збираються заново в окремий кеш і можуть працювати повільніше. На драйвер Qualcomm не впливає.")),
+                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта (Adreno 7xx / 8xx): компілятор шейдерів тримає значення, спільні для всієї групи пікселів, у звичайних регістрах, а не в спільних регістрах групи. Шейдери збираються заново в окремий кеш і можуть працювати повільніше. На драйвер Qualcomm не впливає.", "用于排查在 Turnip 上丢失显卡芯片的游戏（Adreno 7xx / 8xx）：着色器编译器将整组像素共用的值保存在普通寄存器中，而不是该组的共享寄存器中。着色器会重新编译到独立缓存中，运行速度可能变慢。对高通驱动无效。")),
             RuntimeSwitch("MACHLATOR_OCCLUSION_QUERIES", "0", tr(
                 "On by default: the graphics chip tells the game which objects are hidden behind others, so it does not draw them. Untick to compare if the graphics chip hangs; the game then draws more and may run slower.",
                 "По умолчанию включено: видеокарта сообщает игре, какие объекты закрыты другими, и та их не рисует. Снимите галочку для сравнения, если видеокарта зависает; игра тогда рисует больше и может идти медленнее.",
-                "Типово увімкнено: відеокарта повідомляє грі, які об'єкти закриті іншими, і та їх не малює. Зніміть позначку для порівняння, якщо відеокарта зависає; гра тоді малює більше й може йти повільніше."), onByDefault = true),
+                "Типово увімкнено: відеокарта повідомляє грі, які об'єкти закриті іншими, і та їх не малює. Зніміть позначку для порівняння, якщо відеокарта зависає; гра тоді малює більше й може йти повільніше.", "默认开启：显卡会告诉游戏哪些对象被其他对象遮挡，从而不绘制它们。如果显卡挂起，可取消勾选进行对比；此时游戏会绘制更多内容，运行速度可能变慢。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_KEEP_PIPELINES", "1", tr(
                 "A test for games that end with a lost graphics chip on Turnip: pipelines the game no longer needs are never destroyed, so the driver does not put new shader code in their place. Takes more memory the longer the game runs.",
                 "Проверка для игр, в которых на Turnip отваливается видеокарта: ненужные игре пайплайны никогда не удаляются, и драйвер не кладёт на их место код новых шейдеров. Чем дольше идёт игра, тем больше занимает памяти.",
-                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта: непотрібні грі пайплайни ніколи не видаляються, і драйвер не кладе на їхнє місце код нових шейдерів. Що довше йде гра, то більше займає пам'яті.")),
+                "Перевірка для ігор, у яких на Turnip відвалюється відеокарта: непотрібні грі пайплайни ніколи не видаляються, і драйвер не кладе на їхнє місце код нових шейдерів. Що довше йде гра, то більше займає пам'яті.", "用于排查在 Turnip 上以丢失显卡芯片结束的游戏：游戏不再需要的管线永远不会被销毁，这样驱动就不会把新的着色器代码放到它们的位置。游戏运行越久，占用内存越多。")),
             RuntimeSwitch("MACHLATOR_TEXBUF_CHECK", "1", tr(
                 "Turnip: shaders check the range of every read from a buffer texture themselves, as before, although the driver does it too. Slower; if models are torn or stretched, turn it on to compare. Shaders are translated anew once.",
                 "Turnip: шейдеры сами проверяют границы при каждом чтении из буферной текстуры, как раньше, хотя это делает и драйвер. Медленнее; если модели рваные или вытянутые, включите для сравнения. Шейдеры один раз переведутся заново.",
-                "Turnip: шейдери самі перевіряють межі під час кожного читання з буферної текстури, як раніше, хоча це робить і драйвер. Повільніше; якщо моделі рвані чи витягнуті, увімкніть для порівняння. Шейдери один раз перекладуться заново.")),
+                "Turnip: шейдери самі перевіряють межі під час кожного читання з буферної текстури, як раніше, хоча це робить і драйвер. Повільніше; якщо моделі рвані чи витягнуті, увімкніть для порівняння. Шейдери один раз перекладуться заново.", "Turnip：着色器仍像以前一样自行检查每次从缓冲纹理读取的范围，尽管驱动也会检查。速度较慢；如果模型撕裂或拉伸，可开启此选项进行对比。着色器会重新翻译一次。")),
             RuntimeSwitch("MACHLATOR_SERIAL_COMPUTE", "1", tr(
                 "The game's compute work runs strictly one after another, as before, also where the game allows it side by side. If the picture flickers or has noise, turn it on to compare.",
                 "Вычислительные задачи игры идут строго одна за другой, как раньше, даже там, где игра разрешает выполнять их одновременно. Если картинка мерцает или в ней шум, включите для сравнения.",
@@ -674,15 +674,15 @@ class MainActivity : Activity() {
             RuntimeSwitch("MACHLATOR_SPLIT_PASS", "0", tr(
                 "On by default. No Man's Sky: the map its reflections and ambient light come from is drawn by halves, one per frame, which is faster. Untick to draw it whole in every frame, as the game asks, and compare reflections and speed.",
                 "По умолчанию включено. No Man's Sky: карта, из которой берутся отражения и рассеянный свет, рисуется по половине за кадр, это быстрее. Снимите галочку, чтобы она рисовалась целиком в каждом кадре, как просит игра, и сравните отражения и скорость.",
-                "Типово увімкнено. No Man's Sky: карта, з якої беруться відображення й розсіяне світло, малюється по половині за кадр, це швидше. Зніміть позначку, щоб вона малювалася цілком у кожному кадрі, як просить гра, і порівняйте відображення й швидкість."), onByDefault = true),
+                "Типово увімкнено. No Man's Sky: карта, з якої беруться відображення й розсіяне світло, малюється по половині за кадр, це швидше. Зніміть позначку, щоб вона малювалася цілком у кожному кадрі, як просить гра, і порівняйте відображення й швидкість.", "默认开启。《无人深空》：反射和环境光所用的贴图每帧分两半绘制，速度更快。取消勾选后，会按游戏要求每帧完整绘制，以便对比反射效果和速度。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_SKIP_COPY_WAIT", "0", tr(
                 "On by default. No Man's Sky: the game does not stop for the GPU after every texture it copies, so worlds load with fewer freezes. Untick to make it wait as before, if textures look wrong, and compare.",
                 "По умолчанию включено. No Man's Sky: игра не останавливается в ожидании видеокарты после каждой скопированной текстуры, поэтому мир грузится с меньшими фризами. Снимите галочку, чтобы она ждала, как раньше, если текстуры выглядят неправильно, и сравните.",
-                "Типово увімкнено. No Man's Sky: гра не зупиняється в очікуванні відеокарти після кожної скопійованої текстури, тому світ завантажується з меншими фризами. Зніміть позначку, щоб вона чекала, як раніше, якщо текстури виглядають неправильно, і порівняйте."), onByDefault = true),
+                "Типово увімкнено. No Man's Sky: гра не зупиняється в очікуванні відеокарти після кожної скопійованої текстури, тому світ завантажується з меншими фризами. Зніміть позначку, щоб вона чекала, як раніше, якщо текстури виглядають неправильно, і порівняйте.", "默认开启。《无人深空》：游戏在每次复制纹理后不再等待 GPU，因此世界加载时的卡顿更少。如果纹理显示异常，可取消勾选使其恢复以前那样等待，并进行对比。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_SPARE_BAKES", "0", tr(
                 "On by default. No Man's Sky with a texture size limit: the game paints and compresses its textures on the GPU, and the sizes above the limit are left out, so worlds load with shorter freezes. Untick if ships, creatures or buildings have wrong textures, and compare.",
                 "По умолчанию включено. No Man's Sky с ограничением размера текстур: игра сама рисует и сжимает текстуры на видеокарте, и размеры больше ограничения пропускаются, поэтому мир грузится с более короткими фризами. Снимите галочку, если у кораблей, существ или построек неправильные текстуры, и сравните.",
-                "Типово увімкнено. No Man's Sky з обмеженням розміру текстур: гра сама малює й стискає текстури на відеокарті, і розміри понад обмеження пропускаються, тому світ завантажується з коротшими фризами. Зніміть позначку, якщо в кораблів, істот або будівель неправильні текстури, і порівняйте."), onByDefault = true),
+                "Типово увімкнено. No Man's Sky з обмеженням розміру текстур: гра сама малює й стискає текстури на відеокарті, і розміри понад обмеження пропускаються, тому світ завантажується з коротшими фризами. Зніміть позначку, якщо в кораблів, істот або будівель неправильні текстури, і порівняйте.", "默认开启。《无人深空》且设置了纹理大小上限时：游戏会在 GPU 上绘制并压缩纹理，超过上限的尺寸会被跳过，因此世界加载时的卡顿更短。如果飞船、生物或建筑纹理错误，可取消勾选并进行对比。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_BINDLESS_FALLBACK", "magenta", tr(
                 "Textures the game samples but never gave show magenta instead of black.",
                 "Текстуры, которые игра читает, но не передала, видны пурпурными, а не чёрными.",
@@ -703,11 +703,11 @@ class MainActivity : Activity() {
             RuntimeSwitch(RuntimeVars.DRIVER_HEAP, "0", tr(
                 "On by default: our fast allocator for Turnip's small memory blocks, which builds shaders and pipelines faster. Untick it if the game crashes, to compare. No effect on Qualcomm's driver: it always uses Android's own.",
                 "По умолчанию включено: наш быстрый распределитель мелких блоков памяти для Turnip, он ускоряет сборку шейдеров и пайплайнов. Снимите галочку для сравнения, если игра вылетает. На драйвер Qualcomm не влияет: он всегда берёт память у системы.",
-                "Типово увімкнено: наш швидкий розподілювач дрібних блоків пам'яті для Turnip, він пришвидшує збирання шейдерів і пайплайнів. Зніміть позначку для порівняння, якщо гра вилітає. На драйвер Qualcomm не впливає: він завжди бере пам'ять у системи."), onByDefault = true),
+                "Типово увімкнено: наш швидкий розподілювач дрібних блоків пам'яті для Turnip, він пришвидшує збирання шейдерів і пайплайнів. Зніміть позначку для порівняння, якщо гра вилітає. На драйвер Qualcomm не впливає: він завжди бере пам'ять у системи.", "默认开启：我们为 Turnip 的小块内存实现的快速分配器，可加快着色器和管线的构建。如果游戏崩溃，可取消勾选进行对比。对高通驱动无效：它始终使用 Android 自带分配器。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_ENGINE_OBJECTS", "0", tr(
                 "On by default. Unreal Engine 4 and 5: the engine's own graphics objects are freed as on a Mac, so it knows how much memory its textures take and keeps them sharp. Untick if a game began to crash, and compare.",
                 "По умолчанию включено. Unreal Engine 4 и 5: собственные графические объекты движка освобождаются, как на Mac, поэтому он знает, сколько памяти занимают текстуры, и оставляет их чёткими. Снимите галочку, если игра начала вылетать, и сравните.",
-                "Типово увімкнено. Unreal Engine 4 і 5: власні графічні об'єкти рушія звільняються, як на Mac, тому він знає, скільки пам'яті займають текстури, і лишає їх чіткими. Зніміть позначку, якщо гра почала вилітати, і порівняйте."), onByDefault = true),
+                "Типово увімкнено. Unreal Engine 4 і 5: власні графічні об'єкти рушія звільняються, як на Mac, тому він знає, скільки пам'яті займають текстури, і лишає їх чіткими. Зніміть позначку, якщо гра почала вилітати, і порівняйте.", "默认开启。虚幻引擎 4 和 5：引擎自身的图形对象会像在 Mac 上一样被释放，因此它能知道纹理占用了多少内存并保持纹理清晰。如果游戏开始崩溃，可取消勾选并进行对比。"), onByDefault = true),
             RuntimeSwitch("MACHLATOR_HEAP_SCAN", "1", tr(
                 "Every ~30 s logs how much of the game's placement heaps holds data (which parts could stay without memory). Costs a short pause each time.",
                 "Примерно раз в 30 с пишет в лог, какая часть куч размещения игры заполнена данными (какие части могли бы обойтись без памяти). Каждый раз даёт короткую паузу.",
@@ -756,11 +756,11 @@ class MainActivity : Activity() {
             RuntimeSwitch("MACHLATOR_INDIRECT_PLAIN", "1", tr(
                 "Turnip: draws whose size the graphics chip works out itself are given to it as they are, also empty ones. Every game does so since 0.5.29 but Assassin's Creed Shadows; only to compare in that game.",
                 "Turnip: отрисовки, размер которых видеокарта считает сама, передаются ей как есть, даже пустые. С 0.5.29 так делают все игры, кроме Assassin's Creed Shadows; только для сравнения в этой игре.",
-                "Turnip: малювання, розмір яких відеокарта обчислює сама, передаються їй як є, навіть порожні. Від 0.5.29 так роблять усі ігри, крім Assassin's Creed Shadows; лише для порівняння в цій грі.")),
+                "Turnip: малювання, розмір яких відеокарта обчислює сама, передаються їй як є, навіть порожні. Від 0.5.29 так роблять усі ігри, крім Assassin's Creed Shadows; лише для порівняння в цій грі.", "Turnip：显卡自行计算尺寸的绘制会按原样提交，包括空绘制。自 0.5.29 起除《刺客信条：影》外所有游戏都采用此方式；仅在该游戏中用于对比。")),
             RuntimeSwitch("MACHLATOR_INDIRECT_COUNT", "1", tr(
                 "Turnip: the graphics chip leaves out the empty ones of the draws whose size it works out itself, as in 0.4.95 to 0.5.28. A test for games that end with a hung graphics chip.",
                 "Turnip: из отрисовок, размер которых видеокарта считает сама, пустые пропускаются, как в 0.4.95–0.5.28. Проверка для игр, которые вылетают из-за зависания видеокарты.",
-                "Turnip: з малювань, розмір яких відеокарта обчислює сама, порожні пропускаються, як у 0.4.95–0.5.28. Перевірка для ігор, які вилітають через зависання відеокарти.")),
+                "Turnip: з малювань, розмір яких відеокарта обчислює сама, порожні пропускаються, як у 0.4.95–0.5.28. Перевірка для ігор, які вилітають через зависання відеокарти.", "Turnip：对于显卡自行计算尺寸的绘制，会像 0.4.95–0.5.28 那样跳过空绘制。用于排查因显卡挂起而结束的游戏。")),
             RuntimeSwitch("MACHLATOR_SCHEDULED_LATE", "1", tr(
                 "A game that shows its frame right after handing it to the graphics chip waits for the chip's earlier work again, as before 0.5.17. Only to compare (Unity games, Lies of P).",
                 "Игра, которая показывает кадр сразу после отправки видеокарте, снова ждёт её предыдущую работу, как до 0.5.17. Только для сравнения (игры на Unity, Lies of P).",
@@ -1397,7 +1397,7 @@ pic.addView(ui.label(tr("Aspect ratio", "Соотношение сторон", "
         }
         mfxSync += { paintMfxBox() }
         paintMfxBox()
-        mfxBox.addView(ui.label(tr("MetalFX upscaler (game)", "Апскейлер MetalFX (игры)", "Апскейлер MetalFX (гри)"), top = 8))
+        mfxBox.addView(ui.label(tr("MetalFX upscaler (game)", "Апскейлер MetalFX (игры)", "Апскейлер MetalFX (гри)", "MetalFX 升频器（游戏）"), top = 8))
         val mfxChoices = MtlfxUpscaler.choices()
         fun mfxIndex() = MtlfxUpscaler.indexIn(mfxChoices, MtlfxUpscaler.inUse(live.mtlfxUpscaler))
         val (mfxSeg, setMfx) = ui.segmented(mfxChoices.map { MtlfxUpscaler.label(it) }, mfxIndex(), Ui.ACCENT2) { i ->
@@ -1422,13 +1422,13 @@ pic.addView(ui.label(tr("Aspect ratio", "Соотношение сторон", "
                     Ui.MUTED, 11.5f))
                 return
             }
-            npuBox.addView(ui.toggle(tr("FSR 4 Lite on the NPU", "FSR 4 Lite на NPU", "FSR 4 Lite на NPU"),
+            npuBox.addView(ui.toggle(tr("FSR 4 Lite on the NPU", "FSR 4 Lite на NPU", "FSR 4 Lite на NPU", "在 NPU 上运行 FSR 4 Lite"),
                 tr("More FPS, slower controls: the picture comes one frame later (at 40 FPS 25 ms), and frame generation adds " +
                     "its own delay. For quick controls leave this off. While the NPU is not ready the GPU does the work.",
                     "Больше FPS, но отклик управления медленнее: картинка выходит на кадр позже (при 40 FPS это 25 мс), а " +
                         "генерация кадров добавляет свою задержку. Для быстрого отклика не включайте. Пока NPU не готов, работает видеоядро.",
                     "Більше FPS, але відгук керування повільніший: картинка виходить на кадр пізніше (за 40 FPS це 25 мс), а " +
-                        "генерація кадрів додає свою затримку. Для швидкого відгуку не вмикайте. Поки NPU не готовий, працює відеоядро."),
+                        "генерація кадрів додає свою затримку. Для швидкого відгуку не вмикайте. Поки NPU не готовий, працює відеоядро.", "帧率更高，但操作响应更慢：画面会晚一帧输出（40 FPS 时约 25 ms），并且帧生成还会增加自己的延迟。追求快速响应请关闭。NPU 尚未准备好时，由 GPU 完成工作。"),
                 live.mtlfxUpscaler == MtlfxUpscaler.FSR4_LITE_NPU) { on ->
                 live.mtlfxUpscaler = if (on) MtlfxUpscaler.FSR4_LITE_NPU else MtlfxUpscaler.FSR4_LITE
                 live.save(this)
@@ -1462,7 +1462,7 @@ pic.addView(ui.label(tr("Aspect ratio", "Соотношение сторон", "
                 "якісніший і важчий, із різкістю. SGSR 2 — Snapdragon Game Super Resolution 2 (Qualcomm): зроблений для " +
                 "GPU телефонів, легший, без різкості. FSR 4 Lite — полегшена нейромережа AMD FSR 4: найстійкіша " +
                 "картинка й найбільше роботи з трьох; для нових Snapdragon. Вимк — кадр просто збільшується: м'якше, " +
-                "найменше роботи. Перемикається і в грі."),
+                "найменше роботи. Перемикається і в грі.", "当游戏的图形菜单选择 MetalFX 作为升频器时生效。FSR 3.1：AMD FidelityFX Super Resolution 3.1，画质更高、性能开销更大，带锐化。SGSR 2：Snapdragon Game Super Resolution 2（高通），专为手机 GPU 打造，更轻量，无锐化。FSR 4 Lite：AMD FSR 4 神经网络的轻量版，画面最稳定，三者中性能开销最大；适用于较新的骁龙芯片。关闭：画面仅被放大，更柔和，性能开销最小。游戏内也可切换。"),
             Ui.DIM, 11f,
         ))
         val oldIni = File(dataDir(), "config_overrides/user.ini")
@@ -2331,16 +2331,16 @@ pic.addView(ui.label(tr("Aspect ratio", "Соотношение сторон", "
                 "отладки; каждое значение пишется в лог.",
             "По одній НАЗВА=значення в рядку, ставляться процесу цієї гри під час запуску, після змінних її скрипта " +
                 "запуску. Для діагностичних перемикачів рантайму (MACHLATOR_...) і драйвера. Лише в режимі " +
-                "налагодження; кожне значення пишеться в лог."), Ui.DIM, 11f))
+                "налагодження; кожне значення пишеться в лог.", "每行一个“名称=值”，在启动时设置给该游戏的进程，位于其启动脚本的变量之后。用于运行时自身的诊断开关（MACHLATOR_...）和驱动开关。仅在调试模式下生效；每个值都会写入日志。"), Ui.DIM, 11f))
         // An empty field is every switch at its default: what is on by itself has a line only when it was turned off.
-        diag.addView(ui.ghost(tr("Reset", "Сбросить", "Скинути"), Ui.DANGER) {
+        diag.addView(ui.ghost(tr("Reset", "Сбросить", "Скинути", "重置"), Ui.DANGER) {
             envVarsField.setText("")
             switchesValue.text = runtimeSwitchesLabel()
             savePrefs()
         }, ui.full(View(this), 8))
         diag.addView(ui.body(tr("Empties the field and puts every switch back to its default: the ones on by default are ticked again, the others are not.",
             "Очищает поле и возвращает все переключатели к значениям по умолчанию: включённые по умолчанию снова отмечены, остальные — нет.",
-            "Очищає поле й повертає всі перемикачі до типових значень: типово увімкнені знову позначені, решта — ні."), Ui.DIM, 11f))
+            "Очищає поле й повертає всі перемикачі до типових значень: типово увімкнені знову позначені, решта — ні.", "清空输入框并将所有开关恢复为默认值：默认开启的会重新勾选，其他则不会。"), Ui.DIM, 11f))
         debugBody.addView(diag, ui.panelLp())
 
         val tu = ui.panel(Ui.ACCENT)
@@ -2726,11 +2726,11 @@ pic.addView(ui.label(tr("Aspect ratio", "Соотношение сторон", "
         val driver = DriverStore.find(this, driverId)
         playStatusBox.removeAllViews()
         playStatusBox.addView(
-            if (game.profileId.isNotEmpty() || GameProfiles.hasMemoryProfile(game.bundleId)) ui.stat(tr("Game profile", "Профиль игры", "Профіль гри"), tr("Yes", "Есть", "Є"), Ui.OK)
-            else if (GameLibrary.isConfirmed(game)) ui.stat(tr("Game profile", "Профиль игры", "Профіль гри"), tr("Not needed: supported", "Не нужен: поддерживается", "Не потрібен: підтримується"), Ui.OK)
-            else ui.stat(tr("Game profile", "Профиль игры", "Профіль гри"), tr("None: experimental", "Нет: экспериментально", "Немає: експериментально"), Ui.WARN))
-        playStatusBox.addView(ui.stat(tr("Render", "Рендер", "Рендер"), resolutionLabel(), Ui.TEXT))
-        playStatusBox.addView(ui.stat(tr("Driver", "Драйвер", "Драйвер"), driver?.name ?: tr("System", "Системный", "Системний"), if (driver != null) Ui.ACCENT2 else Ui.TEXT))
+            if (game.profileId.isNotEmpty() || GameProfiles.hasMemoryProfile(game.bundleId)) ui.stat(tr("Game profile", "Профиль игры", "Профіль гри", "游戏配置方案"), tr("Yes", "Есть", "Є", "是"), Ui.OK)
+            else if (GameLibrary.isConfirmed(game)) ui.stat(tr("Game profile", "Профиль игры", "Профіль гри", "游戏配置方案"), tr("Not needed: supported", "Не нужен: поддерживается", "Не потрібен: підтримується", "无需：已支持"), Ui.OK)
+            else ui.stat(tr("Game profile", "Профиль игры", "Профіль гри", "游戏配置方案"), tr("None: experimental", "Нет: экспериментально", "Немає: експериментально", "无：实验性"), Ui.WARN))
+        playStatusBox.addView(ui.stat(tr("Render", "Рендер", "Рендер", "渲染"), resolutionLabel(), Ui.TEXT))
+        playStatusBox.addView(ui.stat(tr("Driver", "Драйвер", "Драйвер", "驱动"), driver?.name ?: tr("System", "Системный", "Системний", "系统"), if (driver != null) Ui.ACCENT2 else Ui.TEXT))
         if (live.frameGen != 0) {
             if (LiveSettings.effectiveFgEngine(live.fgEngine, mfxRan) == LiveSettings.FG_ENGINE_FSR) {
                 // Built in; one generated frame per game frame whatever the multiplier.

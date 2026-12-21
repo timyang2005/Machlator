@@ -36,7 +36,7 @@ object MtlfxUpscaler {
         FSR4 -> "FSR 4"
         FSR4_LITE -> "FSR 4 Lite"
         FSR4_LITE_NPU -> "FSR 4 Lite (NPU)"
-        OFF -> tr("Off", "Выкл", "Вимк")
+        OFF -> tr("Off", "Выкл", "Вимк", "关闭")
         // No choice: the runtime's own simple passes, when neither FSR 3.1 nor SGSR 2 can run for the game's scaler.
         else -> tr("a simple upscaler", "простой апскейлер", "простий апскейлер", "简易升频器")
     }

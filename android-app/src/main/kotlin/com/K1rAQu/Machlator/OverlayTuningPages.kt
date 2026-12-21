@@ -100,16 +100,16 @@ internal object PicturePage {
             val text = when {
                 !active -> tr("Works when MetalFX is the upscaler chosen in the game's graphics menu; not in use now.",
                     "Работает, когда в графике игры выбран апскейлер MetalFX; сейчас не используется.",
-                    "Працює, коли в графіці гри вибрано апскейлер MetalFX; зараз не використовується.")
+                    "Працює, коли в графіці гри вибрано апскейлер MetalFX; зараз не використовується.", "当游戏的图形菜单选择 MetalFX 作为升频器时生效；当前未使用。")
                 inUse == MtlfxUpscaler.OFF -> tr("Now: no upscaler, the frame is only enlarged, $sizes",
                     "Сейчас: без апскейлера, кадр просто увеличивается, $sizes",
-                    "Зараз: без апскейлера, кадр просто збільшується, $sizes")
-                MtlfxUpscaler.isLite(inUse) -> tr("Now: $implName, $sizes", "Сейчас: $implName, $sizes", "Зараз: $implName, $sizes") +
+                    "Зараз: без апскейлера, кадр просто збільшується, $sizes", "当前：未使用升频器，画面仅被放大，$sizes")
+                MtlfxUpscaler.isLite(inUse) -> tr("Now: $implName, $sizes", "Сейчас: $implName, $sizes", "Зараз: $implName, $sizes", "当前：$implName，$sizes") +
                     "\nFSR 4 Lite: " + MtlfxUpscaler.liteLine(lite[0], lite[1], lite[2], liteText, inUse == MtlfxUpscaler.FSR4_LITE_NPU)
                 impl != inUse && inUse != MtlfxUpscaler.OFF -> tr("Now: $implName ($wanted is not possible here, see the log), $sizes",
                     "Сейчас: $implName ($wanted здесь невозможен, см. лог), $sizes",
-                    "Зараз: $implName ($wanted тут неможливий, див. лог), $sizes")
-                else -> tr("Now: $implName, $sizes", "Сейчас: $implName, $sizes", "Зараз: $implName, $sizes")
+                    "Зараз: $implName ($wanted тут неможливий, див. лог), $sizes", "当前：$implName（此处无法使用 $wanted，详见日志），$sizes")
+                else -> tr("Now: $implName, $sizes", "Сейчас: $implName, $sizes", "Зараз: $implName, $sizes", "当前：$implName，$sizes")
             }
             row.sub(text, when {
                 !active -> Ui.MUTED
@@ -121,7 +121,7 @@ internal object PicturePage {
             fsrRows.forEach { it.shown = fsr }
             npuRow?.shown = MtlfxUpscaler.isLite(inUse) && npuInstalled
         }
-        val select = h.selectRow(tr("Upscaler", "Апскейлер", "Апскейлер"), "", choices.map { MtlfxUpscaler.label(it) }, chosen()) { i ->
+        val select = h.selectRow(tr("Upscaler", "Апскейлер", "Апскейлер", "升频器"), "", choices.map { MtlfxUpscaler.label(it) }, chosen()) { i ->
             // The Lite starts where its switch below says, also after another upscaler was tried in between.
             live.mtlfxUpscaler = if (choices[i] == MtlfxUpscaler.FSR4_LITE && npuSwitch?.isChecked == true) MtlfxUpscaler.FSR4_LITE_NPU
                 else choices[i]
@@ -131,10 +131,10 @@ internal object PicturePage {
         }
         row = select.row
         // Offered once its files are installed (Components in the launcher), so a phone without them has no dead switch.
-        val npu = h.switchRow(tr("FSR 4 Lite on the NPU", "FSR 4 Lite на NPU", "FSR 4 Lite на NPU"),
+        val npu = h.switchRow(tr("FSR 4 Lite on the NPU", "FSR 4 Lite на NPU", "FSR 4 Lite на NPU", "在 NPU 上运行 FSR 4 Lite"),
             tr("More FPS, slower controls: the picture comes one frame later. Off: FSR 4 Lite on the GPU, without that delay.",
                 "Больше FPS, но отклик медленнее: картинка выходит на кадр позже. Выключено — FSR 4 Lite на видеоядре, без этой задержки.",
-                "Більше FPS, але відгук повільніший: картинка виходить на кадр пізніше. Вимкнено — FSR 4 Lite на відеоядрі, без цієї затримки."),
+                "Більше FPS, але відгук повільніший: картинка виходить на кадр пізніше. Вимкнено — FSR 4 Lite на відеоядрі, без цієї затримки.", "帧率更高，但操作响应更慢：画面会晚一帧输出。关闭：FSR 4 Lite 在 GPU 上运行，没有该延迟。"),
             live.mtlfxUpscaler == MtlfxUpscaler.FSR4_LITE_NPU) { on ->
             if (MtlfxUpscaler.isLite(live.mtlfxUpscaler)) {
                 live.mtlfxUpscaler = if (on) MtlfxUpscaler.FSR4_LITE_NPU else MtlfxUpscaler.FSR4_LITE

@@ -109,7 +109,7 @@ internal object GamePage {
         val live = h.live
         val idle = tr("Every frame as it was shown, frame generation included. Without the on-screen controls and this panel.",
             "Каждый кадр так, как он был показан, вместе с генерацией кадров. Без кнопок управления и этой панели.",
-            "Кожен кадр так, як його було показано, разом із генерацією кадрів. Без кнопок керування та цієї панелі.")
+            "Кожен кадр так, як його було показано, разом із генерацією кадрів. Без кнопок керування та цієї панелі.", "将显示出来的每一帧都录制下来，包括生成的帧；不包含屏幕控件和本面板。")
         lateinit var sw: android.widget.Switch
         var own = false  // the switch follows the recorder: no new command
         val (row, control) = h.switchRow(tr("Record video", "Запись видео", "Запис відео", "录制视频"), idle, h.recorder.running) { on ->
@@ -149,14 +149,14 @@ internal object GamePage {
             h.save()
         }
         // This one also works while a recording runs (GameRecorder.showHud reads it every time).
-        h.switchRow(tr("HUD in the video", "HUD в видео", "HUD у відео"),
+        h.switchRow(tr("HUD in the video", "HUD в видео", "HUD у відео", "录制画面中的 HUD"),
             tr("The frame rate card as it stands on the screen. The recording's own mark at the top is never in the video.",
                 "Карточка с кадрами в секунду там же, где на экране. Отметка самой записи сверху в видео не попадает.",
-                "Картка з кадрами за секунду там само, де на екрані. Позначка самого запису вгорі у відео не потрапляє."), live.recordHud) { on ->
+                "Картка з кадрами за секунду там само, де на екрані. Позначка самого запису вгорі у відео не потрапляє.", "屏幕上显示的帧率卡片。录制自带的顶部标记永远不会出现在视频中。"), live.recordHud) { on ->
             live.recordHud = on
             h.save()
         }
-        h.switchRow(tr("Record the microphone", "Записывать микрофон", "Записувати мікрофон"),
+        h.switchRow(tr("Record the microphone", "Записывать микрофон", "Записувати мікрофон", "录制麦克风"),
             tr("Your voice over the game's sound. With headphones the phone's speaker is not heard in it.",
                 "Ваш голос поверх звука игры. В наушниках в запись не попадёт звук из динамика.",
                 "Ваш голос поверх звуку гри. У навушниках до запису не потрапить звук із динаміка.", "将你的声音叠加在游戏声音上。使用耳机时，不会录到手机扬声器的声音。"), live.recordMic) { on ->

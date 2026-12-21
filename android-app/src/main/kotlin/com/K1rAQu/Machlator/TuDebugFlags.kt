@@ -127,18 +127,18 @@ object TuDebugFlags {
     val IR3_DEBUG_OPTIONS: List<Flag> = listOf(
         Flag("", "Not set (normal compilation)", "Не задано (обычная компиляция)", "未设置（正常编译）"),
         Flag("nopreamble", "No preamble: uniform loads stay in the shader body (tests the cost of a draw)",
-            "Без preamble: uniform-загрузки остаются в теле шейдера (тест стоимости draw)"),
-        Flag("noearlypreamble", "Late preamble only, no early one", "Preamble только поздний, без раннего"),
+            "Без preamble: uniform-загрузки остаются в теле шейдера (тест стоимости draw)", "无 preamble：uniform 加载保留在着色器主体中（测试单次绘制的开销）"),
+        Flag("noearlypreamble", "Late preamble only, no early one", "Preamble только поздний, без раннего", "仅使用晚期 preamble，不使用早期 preamble"),
         // BioSensor MK-V (a Turnip on which RE Village's new game is said not to crash) carries an
         // alias_tex_no_gpr_reuse quirk that no other Turnip build has; this is Mesa's own way to keep alias.tex out.
         // PS_Forward (RE Village's suspect): 472 alias.tex -> 0, 8679 -> 8505 instructions, no spills (PC check).
         Flag("noaliastex", "No alias.tex: texture coordinates set up without register aliases (tests a GPU lost in big pixel shaders on Adreno 8xx)",
-            "Без alias.tex: координаты текстур без псевдонимов регистров (тест потери GPU в больших пиксельных шейдерах на Adreno 8xx)"),
-        Flag("nodescprefetch", "No descriptor prefetch in the preamble", "Без предвыборки дескрипторов в preamble"),
+            "Без alias.tex: координаты текстур без псевдонимов регистров (тест потери GPU в больших пиксельных шейдерах на Adreno 8xx)", "无 alias.tex：纹理坐标不使用寄存器别名（用于测试 Adreno 8xx 大型像素着色器中丢失 GPU 的问题）"),
+        Flag("nodescprefetch", "No descriptor prefetch in the preamble", "Без предвыборки дескрипторов в preamble", "preamble 中不预取描述符"),
         Flag("fullsync", "Wait after every memory and texture read (slower; tests a GPU that is lost at random)",
-            "Ждать после каждого чтения памяти и текстур (медленнее; тест при случайной потере GPU)"),
+            "Ждать после каждого чтения памяти и текстур (медленнее; тест при случайной потере GPU)", "每次内存和纹理读取后都等待（较慢；用于测试随机丢失 GPU 的问题）"),
         Flag("fullnop", "Pauses before every instruction (much slower; the same test, for the order of instructions)",
-            "Паузы перед каждой инструкцией (намного медленнее; тот же тест, порядок инструкций)"),
+            "Паузы перед каждой инструкцией (намного медленнее; тот же тест, порядок инструкций)", "每条指令前暂停（慢得多；同样的测试，用于排查指令顺序问题）"),
     )
 
     fun ir3DebugLabel(value: String): String =
