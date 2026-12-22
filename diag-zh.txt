@@ -1,0 +1,19 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100     2  100     2    0     0      3      0 --:--:-- --:--:-- --:--:--     3
+  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0 26 3884k   26 1022k    0     0   499k      0  0:00:07  0:00:02  0:00:05 1136k100 3884k  100 3884k    0     0  1837k      0  0:00:02  0:00:02 --:--:-- 4012k
+curl=0
+-rw-r--r-- 1 runner runner 3977645 Dec 22 18:18 /tmp/rebase.bundle
+From /tmp/rebase.bundle
+ * [new branch]      rebase-0549 -> tmp-rebase-0549
+fetch=0
+* main
+  tmp-rebase-0549
+  remotes/origin/claude/project-thread-qczik7
+  remotes/origin/fix-steam-oom
+  remotes/origin/main
+  remotes/origin/steam-cloud-upload
+To https://github.com/timyang2005/Machlator
+ ! [remote rejected] tmp-rebase-0549 -> main (refusing to allow a GitHub App to create or update workflow `.github/workflows/build-apk.yml` without `workflows` permission)
+error: failed to push some refs to 'https://github.com/timyang2005/Machlator'
+push=1
