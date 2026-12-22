@@ -1,5 +1,5 @@
 name: Push 0.5.49 rebase temp
-# trigger 2
+# diagnostics 3
 on:
   workflow_dispatch:
   push:
@@ -15,8 +15,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Fetch bundle and force push main
+      - name: Diagnose
         run: |
-          curl -fsSL -o /tmp/rebase.bundle "https://aka.doubaocdn.com/s/tN3BDZhMka"
-          git fetch /tmp/rebase.bundle 'refs/heads/rebase-0549:refs/heads/tmp-rebase-0549'
-          git push origin tmp-rebase-0549:refs/heads/main --force
+          set +e
+          {
+            curl -fL --max-time 30 -o /tmp/rebase.bundle "https://aka.doubaocdn.com/s/tN3BDZhMka"
+            echo "curl=$?"
+            ls -l /tmp/rebase.bundle
+            git fetch /tmp/rebase.bundle 'refs/heads/rebase-0549:refs/heads/tmp-rebase-0549'
+            echo "fetch=$?"
+            git branch -a | head -20
+            git push origin tmp-rebase-0549:refs/heads/main --force
+            echo "push=$?"
+          } > /tmp/out.txt 2>&1
+          cat /tmp/out.txt
+          git config user.email ci@example.com
+          git config user.name ci
+          git checkout -b diag-zh
+          cp /tmp/out.txt diag-zh.txt
+          git add diag-zh.txt
+          git commit -m diag || true
+          git push origin diag-zh --force || true
