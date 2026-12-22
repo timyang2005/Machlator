@@ -6,15 +6,18 @@
 
 namespace machlator::frameworks {
 
-// Steam Cloud saves on Android, download only (MACHLATOR_CLOUD_SAVES=download, set by the launcher for every start
-// with Steam; "off" among the debug variables turns it off): before the
-// game starts, its Auto-Cloud files are taken from the cloud into the folders its Steam Cloud rules give them on macOS
-// in the game's home. The rules come from the launcher (<data_dir>/steam_cloud_rules.vdf, appinfo "ufs" read through
-// its own Steam session), the files from Valve's client the game uses (Cloud.EnumerateUserFiles, then ISteamHTTP).
-// A file here that differs is replaced only when the cloud's copy is newer, and kept first in
-// <data_dir>/steam-cloud-backup/<time>/. Nothing is uploaded or deleted. Does nothing outside Steam mode, and nothing on
-// other systems (the Linux build syncs both ways in its host).
+// Steam Cloud saves on Android, two-way (MACHLATOR_CLOUD_SAVES=download or sync, set by the launcher for every start
+// with Steam; "off" among the debug variables turns it off): before the game starts, its Auto-Cloud files are synced
+// with the cloud in the folders its Steam Cloud rules give them on macOS in the game's home. The rules come from the
+// launcher (<data_dir>/steam_cloud_rules.vdf, appinfo "ufs" read through its own Steam session), the files from
+// Valve's client the game uses (Cloud.EnumerateUserFiles, the upload batch calls and ISteamHTTP). A file that differs
+// is downloaded when only the cloud changed (the phone's copy is kept first in <data_dir>/steam-cloud-backup/<time>/);
+// a file changed on the phone only is uploaded. Nothing is deleted. After the game ends (or calls exit), its changed
+// and new saves are uploaded before the process ends. Does nothing outside Steam mode, and nothing on other systems
+// (the Linux build syncs both ways in its host).
 void steam_cloud_before_start(const std::string& data_dir);
+// The game ended (main returned or exit()): upload its changed and new saves, once. Safe to call more than once.
+void steam_cloud_after_game(const std::string& data_dir);
 
 // Files that changed both here and in the cloud since they last were the same (or differ at the first download): the
 // player chooses on the game's start screen. The sink (the launcher, through JNI) gets one line of tab-separated

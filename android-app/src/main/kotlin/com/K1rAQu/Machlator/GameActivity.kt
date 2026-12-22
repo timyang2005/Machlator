@@ -1957,9 +1957,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             (if (cloudNewer) tr(" (newer)", " (новее)", " (новіші)", "（较新）") else "") + "\n" +
             tr("Phone: ${at(f[4])}, ${size(f[5])}", "Телефон: ${at(f[4])}, ${size(f[5])}", "Телефон: ${at(f[4])}, ${size(f[5])}", "手机：${at(f[4])}，${size(f[5])}") +
             (if (!cloudNewer) tr(" (newer)", " (новее)", " (новіші)", "（较新）") else "")
-        val hint = tr("The copies that are replaced are kept in steam-cloud-backup in the game's data folder. Nothing is uploaded to the cloud yet.",
-            "Заменённые копии сохраняются в steam-cloud-backup в папке данных игры. В облако пока ничего не выгружается.",
-            "Замінені копії зберігаються в steam-cloud-backup у теці даних гри. До хмари поки нічого не вивантажується.", "被替换的副本会保存在游戏数据文件夹中的 steam-cloud-backup 中。目前还不会向云端上传任何内容。")
+        val hint = tr("The copies that are replaced are kept in steam-cloud-backup in the game's data folder.",
+            "Заменённые копии сохраняются в steam-cloud-backup в папке данных игры.",
+            "Замінені копії зберігаються в steam-cloud-backup у теці даних гри.", "被替换的副本会保存在游戏数据文件夹中的 steam-cloud-backup 中。")
         val cloud = tr("Download from the cloud", "Скачать из облака", "Завантажити з хмари", "从云端下载") to StoreAnswer.CLOUD
         val phone = tr("Keep the phone's", "Оставить на телефоне", "Залишити на телефоні", "保留手机上的存档") to StoreAnswer.PHONE
         // The newer copy is the main button.

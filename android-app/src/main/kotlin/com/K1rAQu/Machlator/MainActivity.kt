@@ -609,9 +609,9 @@ class MainActivity : Activity() {
     private fun runtimeSwitches(): List<Pair<String, List<RuntimeSwitch>>> = listOf(
         tr("Saves", "Сохранения", "Збереження", "存档") to listOf(
             RuntimeSwitch("MACHLATOR_CLOUD_SAVES", "off", tr(
-                "On by default: the game's Steam Cloud saves are downloaded before a start with Steam. Untick to leave them alone.",
-                "По умолчанию включено: перед запуском через Steam скачиваются сохранения игры из Steam Cloud. Снимите галочку, чтобы их не трогать.",
-                "Типово увімкнено: перед запуском через Steam завантажуються збереження гри зі Steam Cloud. Зніміть позначку, щоб їх не чіпати.", "默认开启：通过 Steam 启动前会下载游戏的 Steam Cloud 存档。取消勾选则不改动它们。"), onByDefault = true)),
+                "On by default: the game's Steam Cloud saves are synced before a start with Steam, and its changes are uploaded when the game ends. Untick to leave them alone.",
+                "По умолчанию включено: перед запуском через Steam сохранения игры из Steam Cloud синхронизируются, а изменения выгружаются после выхода из игры. Снимите галочку, чтобы их не трогать.",
+                "Типово увімкнено: перед запуском через Steam збереження гри зі Steam Cloud синхронізуються, а зміни вивантажуються після виходу з гри. Зніміть позначку, щоб їх не чіпати.", "默认开启：通过 Steam 启动前会同步游戏的 Steam Cloud 存档，游戏结束后会上传改动。取消勾选则不改动它们。"), onByDefault = true)),
         tr("Shaders", "Шейдеры", "Шейдери", "着色器") to listOf(
             RuntimeSwitch("MACHLATOR_SHADER_AUDIT", "1", tr(
                 "The shader translator's warnings in the log, and each such shader's AIR and SPIR-V in the dump folder.",

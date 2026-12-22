@@ -247,6 +247,7 @@ private:
 struct Mapping {
     std::string prefix, mac, pattern;
     bool recursive;
+    uint32_t platforms;
 };
 
 bool safe_rel(const std::string& rel) {
@@ -355,10 +356,17 @@ std::vector<Mapping> mac_mappings(const Kv& ufs, uint32_t account, const fs::pat
     for (const Kv& rule : files->kids) {
         const std::string root = rule.str("root");
         if (root.empty() || root.find_first_of("/\\.%") != std::string::npos) continue;
+        uint32_t platforms = kAllPlatforms;  // every system
         if (const Kv* only = rule.get("platforms"); only && !only->kids.empty()) {
-            bool mac = false;
-            for (const Kv& k : only->kids) mac = mac || same(k.text, "all") || same(k.text, "MacOS");
-            if (!mac) continue;
+            uint32_t mask = 0;
+            for (const Kv& k : only->kids) {
+                if (same(k.text, "all")) mask = kAllPlatforms;
+                else if (same(k.text, "Windows")) mask |= 1;
+                else if (same(k.text, "MacOS")) mask |= 2;
+                else if (same(k.text, "Linux")) mask |= 4;
+            }
+            if (!(mask & kMacOS)) continue;
+            platforms = mask ? mask : kAllPlatforms;
         }
         const Kv* over = nullptr;
         for (const Kv& o : overs->kids) {
@@ -372,7 +380,7 @@ std::vector<Mapping> mac_mappings(const Kv& ufs, uint32_t account, const fs::pat
             if (pattern.empty() || pattern == "*.*") pattern = "*";
             const std::string mac = (fs::path(own) / from).lexically_normal().generic_string();
             out.push_back({"%" + root + "%" + (from.empty() ? "" : from + "/"), mac == "." ? std::string() : mac,
-                           pattern, rule.str("recursive") == "1"});
+                           pattern, rule.str("recursive") == "1", platforms});
             MLR_LOGI(kTag, "Steam Cloud rule: %s%s -> ~/%s%s", out.back().prefix.c_str(), pattern.c_str(),
                      out.back().mac.c_str(), out.back().recursive ? " (with subfolders)" : "");
             continue;
@@ -386,7 +394,8 @@ std::vector<Mapping> mac_mappings(const Kv& ufs, uint32_t account, const fs::pat
             }
             std::string pattern = rule.str("pattern");
             if (pattern.empty() || pattern == "*.*") pattern = "*";
-            out.push_back({"%" + root + "%" + (from.empty() ? "" : from + "/"), mac, pattern, rule.str("recursive") == "1"});
+            out.push_back({"%" + root + "%" + (from.empty() ? "" : from + "/"), mac, pattern, rule.str("recursive") == "1",
+                           platforms});
             MLR_LOGI(kTag, "Steam Cloud rule: %s%s -> ~/%s%s (no rule for macOS: where the game's Unity keeps them there)",
                      out.back().prefix.c_str(), pattern.c_str(), mac.c_str(),
                      out.back().recursive ? " (with subfolders)" : "");
@@ -416,7 +425,7 @@ std::vector<Mapping> mac_mappings(const Kv& ufs, uint32_t account, const fs::pat
         if (pattern.empty() || pattern == "*.*") pattern = "*";
         const std::string mac = (fs::path(to_root) / add / to).lexically_normal().generic_string();
         out.push_back({"%" + root + "%" + (from.empty() ? "" : from + "/"), mac == "." ? std::string() : mac, pattern,
-                       rule.str("recursive") == "1"});
+                       rule.str("recursive") == "1", platforms});
         MLR_LOGI(kTag, "Steam Cloud rule: %s%s -> ~/%s%s", out.back().prefix.c_str(), pattern.c_str(),
                  out.back().mac.c_str(), out.back().recursive ? " (with subfolders)" : "");
     }
@@ -471,12 +480,17 @@ void pb_num(std::string& b, int field, uint64_t v) {
     pb_varint(b, static_cast<uint64_t>(field) << 3);
     pb_varint(b, v);
 }
+void pb_str(std::string& b, int field, const std::string& s) {
+    pb_varint(b, (static_cast<uint64_t>(field) << 3) | 2);
+    pb_varint(b, s.size());
+    b += s;
+}
 struct Fields {
     std::map<int, std::vector<uint64_t>> nums;
     std::map<int, std::vector<std::string>> strs;
-    uint64_t num(int f) const {
+    uint64_t num(int f, uint64_t def = 0) const {
         const auto it = nums.find(f);
-        return it == nums.end() || it->second.empty() ? 0 : it->second.front();
+        return it == nums.end() || it->second.empty() ? def : it->second.front();
     }
     std::string str(int f) const {
         const auto it = strs.find(f);
@@ -486,6 +500,7 @@ struct Fields {
         const auto it = strs.find(f);
         return it == strs.end() ? std::vector<std::string>() : it->second;
     }
+    bool has(int f) const { return nums.count(f) || strs.count(f); }
 };
 bool pb_decode(const std::string& in, Fields& out) {
     size_t i = 0;
@@ -597,7 +612,13 @@ public:
             MLR_LOGI(kTag, "Steam Cloud is off for this account or game: saves not downloaded");
             return false;
         }
+        rs_ = rs;
         return true;
+    }
+    // What the game's cloud has free; false when unknown.
+    bool available(uint64_t& free) {
+        uint64_t total = 0;
+        return rs_ && fn<bool, uint64_t*, uint64_t*>(rs_, 20)(rs_, &total, &free) && total > 0 && free <= total;
     }
     uint32_t account() const { return static_cast<uint32_t>(steam_id_); }
     uint64_t steam_id() const { return steam_id_; }
@@ -621,11 +642,23 @@ public:
         return result;
     }
 
-    // A GET through Steam's HTTP client: true with the status and body once answered in time.
-    bool get(const std::string& url, int& status, std::string& out, Clock::time_point until) {
-        const uint32_t h = fn<uint32_t, int, const char*>(http_, 0)(http_, 1 /* GET */, url.c_str());
+    // An HTTP request through Steam: true with the status and body when answered in time.
+    // kGet = 1, kPut = 4 (ISteamHTTP003 EHTTPMethod).
+    bool http(int method, const std::string& url, const std::vector<std::pair<std::string, std::string>>& headers,
+              const std::string* body, int& status, std::string& out, Clock::time_point until) {
+        const uint32_t h = fn<uint32_t, int, const char*>(http_, 0)(http_, method, url.c_str());
         if (!h) return false;
         fn<bool, uint32_t, uint32_t>(http_, 2)(http_, h, kStallSeconds);
+        std::string type = "application/octet-stream";
+        for (const auto& kv : headers) {
+            if (strcasecmp(kv.first.c_str(), "Content-Type") == 0) type = kv.second;
+            else fn<bool, uint32_t, const char*, const char*>(http_, 3)(http_, h, kv.first.c_str(), kv.second.c_str());
+        }
+        if (body && !fn<bool, uint32_t, const char*, const void*, uint32_t>(http_, 16)(
+                        http_, h, type.c_str(), body->data(), static_cast<uint32_t>(body->size()))) {
+            fn<bool, uint32_t>(http_, 14)(http_, h);
+            return false;
+        }
         uint64_t call = 0;
         bool answered = fn<bool, uint32_t, uint64_t*>(http_, 5)(http_, h, &call);
         // HTTPRequestCompleted_t (2101), packed to 4: request 0, context 4, success 12, status 16, body size 20.
@@ -643,6 +676,11 @@ public:
         }
         fn<bool, uint32_t>(http_, 14)(http_, h);
         return answered;
+    }
+
+    // A GET through Steam's HTTP client.
+    bool get(const std::string& url, int& status, std::string& out, Clock::time_point until) {
+        return http(1, url, {}, nullptr, status, out, until);
     }
 
 private:
@@ -663,7 +701,7 @@ private:
     }
     SteamClientCalls c_{};
     void* client_ = nullptr;
-    void *um_ = nullptr, *http_ = nullptr;
+    void *rs_ = nullptr, *um_ = nullptr, *http_ = nullptr;
     int32_t pipe_ = 0, user_ = 0;
     uint64_t steam_id_ = 0, context_ = 0;
 };
@@ -672,6 +710,7 @@ struct Remote {
     std::string name, tail, sha, url;
     uint64_t size, time;
     const Mapping* map;
+    uint32_t platforms;
 };
 
 std::atomic<CloudChoiceSink> g_choice_sink{nullptr};
@@ -822,7 +861,7 @@ void download(const std::string& data_dir) {
                 return;
             }
             // CCloud_UserFile: 3 filename, 4 timestamp, 5 size, 6 url, 9 platforms, 10 sha1.
-            Remote c{f.str(3), "", f.str(10), f.str(6), f.num(5), f.num(4), nullptr};
+            Remote c{f.str(3), "", f.str(10), f.str(6), f.num(5), f.num(4), nullptr, platform_mask(f.all(9))};
             std::transform(c.sha.begin(), c.sha.end(), c.sha.begin(), [](char ch) {
                 return static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
             });
@@ -1002,6 +1041,372 @@ void download(const std::string& data_dir) {
              failed, backed_up ? "; the phone's replaced copies backed up in " : "", backed_up ? backup.c_str() : "");
 }
 
+// --- upload: the phone's changes go to the game's Steam Cloud (Auto-Cloud files, where the Mac rules place them) -------
+
+struct Local {
+    const Mapping* map;
+    fs::path path;
+    std::string tail, name, sha;
+};
+
+void walk_files(const fs::path& base, bool recursive, std::vector<fs::path>& out) {
+    std::error_code ec;
+    if (!fs::is_directory(base, ec)) return;
+    if (recursive) {
+        fs::recursive_directory_iterator it(base, fs::directory_options::skip_permission_denied, ec), end;
+        for (; !ec && it != end; it.increment(ec)) {
+            std::error_code fe;
+            if (it->is_regular_file(fe)) out.push_back(it->path());
+        }
+    } else {
+        fs::directory_iterator it(base, fs::directory_options::skip_permission_denied, ec), end;
+        for (; !ec && it != end; it.increment(ec)) {
+            std::error_code fe;
+            if (it->is_regular_file(fe)) out.push_back(it->path());
+        }
+    }
+}
+
+bool list_local(const fs::path& home, const std::vector<Mapping>& maps, std::vector<Local>& out) {
+    std::map<std::string, bool> seen;
+    for (const Mapping& m : maps) {
+        const fs::path base = m.mac.empty() ? home : home / m.mac;
+        std::vector<fs::path> files;
+        walk_files(base, m.recursive, files);
+        for (const fs::path& file : files) {
+            const std::string rel = file.lexically_relative(base).generic_string();
+            if (!safe_rel(rel) || !matches(m, rel)) continue;
+            std::string data;
+            if (!read_whole(file, data)) continue;
+            Local l{&m, file, rel, m.prefix + rel, sha1_hex(data)};
+            const std::string key = fold(l.name);
+            if (seen.emplace(key, true).second) out.push_back(std::move(l));
+        }
+    }
+    return true;
+}
+
+// The game's files in its Steam Cloud, mapped by the Mac rules. False when Steam does not answer.
+bool list_remote(Client& steam, uint32_t appid, const std::vector<Mapping>& maps, std::vector<Remote>& files) {
+    uint64_t total = 0, seen = 0;
+    for (;;) {
+        std::string body;
+        pb_num(body, 1, appid);
+        pb_num(body, 2, 1);
+        pb_num(body, 3, 500);
+        pb_num(body, 4, seen);
+        Fields out;
+        const int r = steam.call("Cloud.EnumerateUserFiles#1", body, out, Clock::now() + std::chrono::seconds(60));
+        if (r != 1) {
+            MLR_LOGW(kTag, "Steam Cloud upload: the game's files could not be listed (EResult %d)", r);
+            return false;
+        }
+        total = out.num(2);
+        const std::vector<std::string> page = out.all(1);
+        for (const std::string& raw : page) {
+            Fields f;
+            if (!pb_decode(raw, f)) {
+                MLR_LOGW(kTag, "Steam Cloud upload: a listing of the game's files could not be read");
+                return false;
+            }
+            Remote c{f.str(3), "", f.str(10), f.str(6), f.num(5), f.num(4), nullptr, platform_mask(f.all(9))};
+            std::transform(c.sha.begin(), c.sha.end(), c.sha.begin(), [](char ch) {
+                return static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            });
+            if (!(c.platforms & kMacOS)) continue;
+            for (const Mapping& m : maps) {
+                if (c.name.size() <= m.prefix.size() || strncasecmp(c.name.c_str(), m.prefix.c_str(), m.prefix.size()) != 0)
+                    continue;
+                const std::string tail = c.name.substr(m.prefix.size());
+                if (!matches(m, tail) || !safe_rel(tail) || tail.back() == '/' || c.sha.size() != 40) continue;
+                c.map = &m;
+                c.tail = tail;
+                break;
+            }
+            if (c.map) files.push_back(std::move(c));
+        }
+        seen += page.size();
+        if (page.empty() || seen >= total) break;
+    }
+    return true;
+}
+
+int complete_batch(Client& steam, uint32_t appid, const std::string& data_dir, uint64_t batch, bool ok) {
+    std::string body;
+    pb_num(body, 1, appid);
+    pb_num(body, 2, batch);
+    pb_num(body, 3, ok ? 1 : 2);
+    Fields done;
+    const int r = steam.call("Cloud.CompleteAppUploadBatchBlocking#1", body, done,
+                             Clock::now() + std::chrono::seconds(60));
+    if (r == 1 || r == 9) {
+        std::error_code ec;
+        fs::remove(fs::path(data_dir) / "steam_cloud.batch", ec);
+    }
+    return r;
+}
+
+// A batch left open by a killed process blocks the game's uploads on every device: close it as failed (files already
+// committed in it stay).
+void close_left_batch(Client& steam, uint32_t appid, const std::string& data_dir) {
+    const fs::path rec = fs::path(data_dir) / "steam_cloud.batch";
+    std::string raw;
+    if (!read_whole(rec, raw)) return;
+    const uint64_t batch = std::strtoull(raw.c_str(), nullptr, 10);
+    if (!batch) {
+        std::error_code ec;
+        fs::remove(rec, ec);
+        return;
+    }
+    const int r = complete_batch(steam, appid, data_dir, batch, false);
+    if (r == 1) MLR_LOGI(kTag, "Steam Cloud upload: an upload cut short here was closed");
+    else if (r != 9) MLR_LOGW(kTag, "Steam Cloud upload: an upload cut short here could not be closed (EResult %d)", r);
+}
+
+void upload(const std::string& data_dir) {
+    const auto t0 = Clock::now();
+    const char* app_env = std::getenv("SteamAppId");
+    const char* home_env = std::getenv("HOME");
+    const uint32_t appid = app_env ? static_cast<uint32_t>(std::strtoul(app_env, nullptr, 10)) : 0;
+    if (!appid || !home_env || !*home_env) {
+        MLR_LOGW(kTag, "Steam Cloud upload: no app id or home: saves not uploaded");
+        return;
+    }
+    const fs::path home = home_env;
+    Kv ufs;
+    if (!read_rules(data_dir, ufs)) return;
+    Client steam;
+    if (!steam.connect()) return;
+    const std::vector<Mapping> maps = mac_mappings(ufs, steam.account(), home, app_bundle_id());
+    if (maps.empty()) {
+        MLR_LOGI(kTag, "Steam Cloud upload: the game's rules place no file in the Mac home: saves not uploaded");
+        return;
+    }
+    close_left_batch(steam, appid, data_dir);
+    std::vector<Remote> cloud;
+    if (!list_remote(steam, appid, maps, cloud)) return;
+    std::map<std::string, const Remote*> by_key;
+    for (const Remote& c : cloud) by_key.emplace(fold(c.name), &c);
+
+    std::vector<Local> local;
+    list_local(home, maps, local);
+    const fs::path state_file = fs::path(data_dir) / "steam_cloud.state";
+    State state = load_state(state_file, steam.steam_id());
+    struct Up {
+        Local l;
+        std::string key;
+        uint32_t platforms;
+    };
+    std::vector<Up> ups;
+    size_t same_here = 0, conflicts = 0, failed = 0;
+    uint64_t available = 0;
+    const bool quota_known = steam.available(available);
+    for (Local& l : local) {
+        const std::string key = fold(l.name);
+        auto it = by_key.find(key);
+        if (it != by_key.end() && it->second->sha == l.sha) {
+            ++same_here;
+            state.base[key] = l.sha;
+            continue;
+        }
+        auto b = state.base.find(key);
+        const bool has_base = b != state.base.end();
+        if (it != by_key.end()) {
+            const Remote& c = *it->second;
+            if (has_base) {
+                if (c.sha != b->second && l.sha != b->second) {
+                    ++conflicts;
+                    MLR_LOGW(kTag, "Steam Cloud upload: %s changed both here and in the cloud: left for the next start",
+                             c.name.c_str());
+                    continue;
+                }
+                if (c.sha != b->second && l.sha == b->second) {
+                    MLR_LOGI(kTag, "Steam Cloud upload: %s changed in the cloud only: left for the next start",
+                             c.name.c_str());
+                    continue;
+                }
+            } else {
+                ++conflicts;
+                MLR_LOGW(kTag, "Steam Cloud upload: %s differs here and in the cloud with no shared copy yet: left for "
+                         "the next start", c.name.c_str());
+                continue;
+            }
+            const uint32_t platforms = c.platforms;
+            ups.push_back({std::move(l), key, platforms});
+        } else {
+            if (has_base && l.sha == b->second) {
+                // Deleted in the cloud, unchanged here: keep the cloud's deletion (the next start downloads it).
+                MLR_LOGI(kTag, "Steam Cloud upload: %s is gone in the cloud and unchanged here: not uploaded",
+                         l.name.c_str());
+                continue;
+            }
+            const uint32_t platforms = l.map->platforms;
+            ups.push_back({std::move(l), key, platforms});
+        }
+    }
+    if (ups.empty()) {
+        save_state(state_file, state);
+        MLR_LOGI(kTag, "Steam Cloud upload: nothing to upload (%zu already the same, %zu conflicts)", same_here,
+                 conflicts);
+        return;
+    }
+
+    char host[256] = "machlator";
+    ::gethostname(host, sizeof(host) - 1);
+    std::map<std::string, std::vector<size_t>> groups;
+    for (size_t i = 0; i < ups.size(); ++i) {
+        const std::string& key = ups[i].key;
+        groups[key.substr(0, key.rfind('/') + 1)].push_back(i);
+    }
+    size_t sent_files = 0, uploaded = 0;
+    uint64_t sent_bytes = 0;
+    const std::string open = (fs::path(data_dir) / "steam_cloud.batch").string();
+    for (const auto& [group, idxs] : groups) {
+        uint64_t bytes = 0, replaced = 0;
+        for (size_t i : idxs) {
+            std::string data;
+            if (!read_whole(ups[i].l.path, data)) {
+                MLR_LOGW(kTag, "Steam Cloud upload: %s could not be read: not uploaded", ups[i].l.path.c_str());
+                ++failed;
+                continue;
+            }
+            bytes += data.size();
+            auto it = by_key.find(ups[i].key);
+            if (it != by_key.end()) replaced += it->second->size;
+        }
+        if (quota_known && bytes > available + replaced) {
+            MLR_LOGW(kTag, "Steam Cloud upload: the files of %s (%llu bytes) do not fit the game's Steam Cloud "
+                     "(%llu bytes free): not uploaded", group.c_str(), static_cast<unsigned long long>(bytes),
+                     static_cast<unsigned long long>(available));
+            failed += idxs.size();
+            continue;
+        }
+        std::string begin;
+        pb_num(begin, 1, appid);
+        pb_str(begin, 2, host);
+        for (size_t i : idxs) pb_str(begin, 3, ups[i].l.name);
+        Fields b;
+        const int r = steam.call("Cloud.BeginAppUploadBatch#1", begin, b, Clock::now() + std::chrono::seconds(60));
+        if (r != 1) {
+            MLR_LOGW(kTag, "Steam Cloud upload: the upload of %s could not begin (EResult %d)", group.c_str(), r);
+            failed += idxs.size();
+            continue;
+        }
+        const uint64_t batch = b.num(1);
+        const std::string id = std::to_string(batch) + "\n";
+        if (!write_whole(open, id)) {
+            MLR_LOGW(kTag, "Steam Cloud upload: %s could not be written: nothing uploaded", open.c_str());
+            complete_batch(steam, appid, data_dir, batch, false);
+            failed += idxs.size();
+            continue;
+        }
+        bool all = true;
+        for (size_t i : idxs) {
+            Up& u = ups[i];
+            std::string data;
+            if (!read_whole(u.l.path, data)) {
+                ++failed;
+                all = false;
+                continue;
+            }
+            const std::string sha = sha1_hex(data);
+            if (sha != u.l.sha) {
+                MLR_LOGW(kTag, "Steam Cloud upload: %s changed while uploading: not uploaded", u.l.name.c_str());
+                ++failed;
+                all = false;
+                continue;
+            }
+            std::array<uint8_t, 20> raw{};
+            for (size_t k = 0; k < 20; ++k) raw[k] = static_cast<uint8_t>(std::strtoul(sha.substr(k * 2, 2).c_str(), nullptr, 16));
+            const std::string sha_raw(raw.begin(), raw.end());
+            struct stat sb {};
+            const uint64_t when = static_cast<uint64_t>(::stat(u.l.path.c_str(), &sb) == 0 ? sb.st_mtime : ::time(nullptr));
+            std::string req;
+            pb_num(req, 1, appid);
+            pb_num(req, 2, data.size());
+            pb_num(req, 3, data.size());
+            pb_str(req, 4, sha_raw);
+            pb_num(req, 5, when);
+            pb_str(req, 6, u.l.name);
+            pb_num(req, 7, u.platforms);
+            pb_num(req, 10, 0);
+            pb_num(req, 13, batch);
+            Fields f;
+            const int rr = steam.call("Cloud.ClientBeginFileUpload#1", req, f, Clock::now() + std::chrono::seconds(60));
+            if (rr != 1) {
+                MLR_LOGW(kTag, "Steam Cloud upload: %s could not be uploaded (EResult %d)", u.l.name.c_str(), rr);
+                all = false;
+                ++failed;
+                continue;
+            }
+            bool sent = !f.num(1);  // never encrypted
+            if (!sent) {
+                MLR_LOGW(kTag, "Steam Cloud upload: %s: Steam asked for an encrypted upload, which this code does not "
+                         "make", u.l.name.c_str());
+            }
+            if (sent) {
+                for (const std::string& raw_block : f.all(2)) {
+                    Fields blk;
+                    if (!pb_decode(raw_block, blk)) {
+                        sent = false;
+                        break;
+                    }
+                    std::vector<std::pair<std::string, std::string>> headers;
+                    for (const std::string& hr : blk.all(5)) {
+                        Fields hf;
+                        if (pb_decode(hr, hf)) headers.emplace_back(hf.str(1), hf.str(2));
+                    }
+                    const uint64_t off = blk.num(6), len = blk.num(7, data.size());
+                    if (!blk.has(8) && (off > data.size() || len > data.size() - off)) {
+                        sent = false;
+                        break;
+                    }
+                    const std::string payload = blk.has(8) ? blk.str(8) : data.substr(static_cast<size_t>(off),
+                                                                                           static_cast<size_t>(len));
+                    const std::string url = (blk.num(3, 1) ? "https://" : "http://") + blk.str(1) + blk.str(2);
+                    int status = 0;
+                    std::string reply;
+                    const auto until = Clock::now() +
+                                       std::chrono::seconds(600 + static_cast<int64_t>(payload.size() >> 13));
+                    sent = steam.http(static_cast<int>(blk.num(4, 4)), url, headers, &payload, status, reply, until) &&
+                           status >= 200 && status < 300;
+                    if (!sent) {
+                        MLR_LOGW(kTag, "Steam Cloud upload: %s could not be uploaded (HTTP %d)", u.l.name.c_str(), status);
+                        break;
+                    }
+                }
+            }
+            std::string commit;
+            pb_num(commit, 1, sent ? 1 : 0);
+            pb_num(commit, 2, appid);
+            pb_str(commit, 3, sha_raw);
+            pb_str(commit, 4, u.l.name);
+            Fields c;
+            const int cr = steam.call("Cloud.ClientCommitFileUpload#1", commit, c, Clock::now() + std::chrono::seconds(60));
+            if (sent && cr == 1 && c.num(1)) {
+                state.base[u.key] = sha;
+                ++uploaded;
+                ++sent_files;
+                sent_bytes += data.size();
+                MLR_LOGI(kTag, "Steam Cloud upload: %s uploaded (%llu bytes)", u.l.name.c_str(),
+                         static_cast<unsigned long long>(data.size()));
+            } else {
+                MLR_LOGW(kTag, "Steam Cloud upload: %s was not committed (EResult %d)", u.l.name.c_str(), cr);
+                all = false;
+                ++failed;
+            }
+        }
+        const int c = complete_batch(steam, appid, data_dir, batch, all);
+        if (c != 1 && c != 9) {
+            MLR_LOGW(kTag, "Steam Cloud upload: the batch of %s could not be closed (EResult %d)", group.c_str(), c);
+        }
+    }
+    save_state(state_file, state);
+    const double secs = std::chrono::duration<double>(Clock::now() - t0).count();
+    MLR_LOGI(kTag, "Steam Cloud upload: done in %.1f s: %zu uploaded (%llu bytes), %zu already the same, %zu conflicts, "
+             "%zu failed", secs, uploaded, static_cast<unsigned long long>(sent_bytes), same_here, conflicts, failed);
+}
+
 }  // namespace
 
 void set_cloud_choice_sink(CloudChoiceSink sink) { g_choice_sink.store(sink); }
@@ -1010,18 +1415,30 @@ void steam_cloud_before_start(const std::string& data_dir) {
     const char* mode = std::getenv("MACHLATOR_CLOUD_SAVES");
     if (!mode || !*mode) return;
     if (std::strcmp(mode, "off") == 0) {
-        MLR_LOGI(kTag, "Steam Cloud: the download of the game's saves is switched off (MACHLATOR_CLOUD_SAVES=off)");
+        MLR_LOGI(kTag, "Steam Cloud: the sync of the game's saves is switched off (MACHLATOR_CLOUD_SAVES=off)");
         return;
     }
-    if (std::strcmp(mode, "download") != 0) {
-        MLR_LOGW(kTag, "MACHLATOR_CLOUD_SAVES=%s is not known here (download, off): not used", mode);
+    if (std::strcmp(mode, "download") != 0 && std::strcmp(mode, "sync") != 0) {
+        MLR_LOGW(kTag, "MACHLATOR_CLOUD_SAVES=%s is not known here (download, sync, off): not used", mode);
         return;
     }
     if (!steam_bridge_enabled()) {
-        MLR_LOGI(kTag, "Steam Cloud: the game starts without Steam: saves not downloaded");
+        MLR_LOGI(kTag, "Steam Cloud: the game starts without Steam: saves not synced");
         return;
     }
     download(data_dir);
+    upload(data_dir);
+}
+
+void steam_cloud_after_game(const std::string& data_dir) {
+    static std::atomic<bool> ran{false};
+    if (ran.exchange(true)) return;
+    if (data_dir.empty()) return;
+    const char* mode = std::getenv("MACHLATOR_CLOUD_SAVES");
+    if (!mode || !*mode || std::strcmp(mode, "off") == 0) return;
+    if (std::strcmp(mode, "download") != 0 && std::strcmp(mode, "sync") != 0) return;
+    if (!steam_bridge_enabled()) return;
+    upload(data_dir);
 }
 
 }  // namespace machlator::frameworks

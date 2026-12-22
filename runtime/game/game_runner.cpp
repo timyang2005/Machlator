@@ -1358,8 +1358,10 @@ std::atomic<void (*)(const char*)> g_relaunch_sink{nullptr};
 std::atomic<bool> g_relaunch_requested{false};  // spawn_prepare wrote <log folder>/machlator_relaunch
 
 std::atomic<void (*)()> g_game_end_hook{nullptr};
+std::string g_cloud_data_dir;  // set before the game starts: the exit hook uploads its Steam Cloud saves
 
 void on_process_end() {
+    frameworks::steam_cloud_after_game(g_cloud_data_dir);
     if (auto* hook = g_game_end_hook.load()) hook();
     game_log_copy().finish();
     gfx::vk::restore_gpu_power_signal_safe();
@@ -2815,7 +2817,8 @@ int run_game(const RunnerConfig& cfg) {
     // offline fallbacks of the same names above.
     frameworks::register_host_net_shims(resolver);
     if (warm_up_pso_library(cfg, engine ? engine->shader_libraries(paths.bundle_dir) : std::vector<std::string>{})) return 0;
-    // Steam Cloud saves into the home before the game reads them (MACHLATOR_CLOUD_SAVES=download, Steam mode only).
+    // Steam Cloud saves sync before the game reads them (MACHLATOR_CLOUD_SAVES=download/sync, Steam mode only).
+    g_cloud_data_dir = cfg.data_dir;
     frameworks::steam_cloud_before_start(cfg.data_dir);
     if (!markers.no_shader_pretranslate) {
         // After the warm-up (which needs the cores) and in parallel with the game's start: every shader of the shader
@@ -2872,6 +2875,8 @@ int run_game(const RunnerConfig& cfg) {
         MLR_LOGI(kTag, "%.*s", static_cast<int>(n > 0 && s[n - 1] == '\n' ? n - 1 : n), s);
     }, false);
     // Deliberately never freed: see GameWorld above. The launcher ends the process right after this returns.
+    // A game whose main() returned normally: upload its changed Steam Cloud saves before the launcher ends the process.
+    frameworks::steam_cloud_after_game(cfg.data_dir);
     (void)world.release();
     gfx::metal::shutdown_flush();  // pipeline cache + log
     gfx::vk::restore_gpu_power();
