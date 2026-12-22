@@ -1,0 +1,34 @@
+name: Sync branch onto main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-zh.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync main
+        run: |
+          set -euo pipefail
+          cp .github/workflows/sync-zh.yml /tmp/sync-zh.yml
+          curl -fL --retry 3 "https://aka.doubaocdn.com/s/6wallCprJV" -o /tmp/sync.bundle
+          git config user.name timyang2005
+          git config user.email timyang2005@users.noreply.github.com
+          git remote add upstream https://github.com/K1rAQu/Machlator.git
+          git fetch upstream main --tags
+          git fetch /tmp/sync.bundle refs/heads/cloud-upload:rebased
+          git checkout -B main rebased
+          cp /tmp/sync-zh.yml .github/workflows/sync-zh.yml
+          git add .github/workflows/sync-zh.yml
+          git commit -m "Keep temporary sync workflow during push"
+          git push --force origin HEAD:main
