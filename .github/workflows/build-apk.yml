@@ -1,5 +1,5 @@
 # Simplified Chinese APK builds for the fork, signed with the committed fixed keystore.
-# Build trigger: 0.5.44 (445)
+# Build trigger: 0.5.44 (445), Steam Cloud upload fix
 name: Build Chinese APKs
 
 on:
