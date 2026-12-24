@@ -14,11 +14,13 @@ object L10n {
     const val UK = "uk"
     const val PT_BR = "pt-BR"
     const val ES = "es"
+    const val ZH = "zh-CN"
     private const val KEY_LANGUAGE = "ui_language"
 
     val LANGUAGES: List<Pair<String, String>> = listOf(
         AUTO to "System / Sistema",
         EN to "English",
+        ZH to "简体中文",
         PT_BR to "Português (Brasil)",
         ES to "Español",
         UK to "Українська",
@@ -45,6 +47,7 @@ object L10n {
                 "es" -> return ES
                 "uk" -> return UK
                 "ru" -> return RU
+                "zh" -> return ZH
                 "en" -> return EN
             }
         }
@@ -102,7 +105,7 @@ object L10n {
 
 /**
  * A launcher text (R.string.name) in the interface language. The texts are in res/values/strings.xml (English, used
- * wherever a language has no text) and res/values-ru, values-uk, values-pt-rBR, values-es (the same names).
+ * wherever a language has no text) and res/values-ru, values-uk, values-pt-rBR, values-es, values-zh-rCN (the same names).
  */
 fun str(id: Int): String = L10n.resources().getString(id)
 

@@ -31,7 +31,7 @@ fun localizedProblem(problem: String, ru: String = "", uk: String = ""): String 
     if (problem.isEmpty()) return problem
     if (L10n.russian && ru.isNotEmpty()) return ru
     if (L10n.ukrainian && uk.isNotEmpty()) return uk
-    if (L10n.language != L10n.PT_BR && L10n.language != L10n.ES) return problem
+    if (L10n.language != L10n.PT_BR && L10n.language != L10n.ES && L10n.language != L10n.ZH) return problem
     fun between(before: String, after: String): String =
         problem.removePrefix(before).removeSuffix(after)
     return when {
