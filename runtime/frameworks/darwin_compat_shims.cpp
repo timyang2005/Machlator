@@ -5490,8 +5490,12 @@ void register_darwin_compat_shims(loader::SymbolResolver& resolver, loader::Dyld
         UE4_ONCE("CGDataProviderCreateWithData", "data providers are not available: NULL");
         return nullptr;
     });
-    reg(geo, "_CGImageGetWidth", +[](void*) -> size_t { return 0; });
-    reg(geo, "_CGImageGetHeight", +[](void*) -> size_t { return 0; });
+    reg(geo, "_CGImageGetWidth", +[](void* image) -> size_t {
+        return image ? static_cast<CGImageCompat*>(image)->width : 0;
+    });
+    reg(geo, "_CGImageGetHeight", +[](void* image) -> size_t {
+        return image ? static_cast<CGImageCompat*>(image)->height : 0;
+    });
     reg(geo, "_CGImageRetain", +[](void* image) -> void* { return image; });
     reg(geo, "_CGDisplayModeGetIODisplayModeID", +[](void*) -> int32_t { return 1; });
     // Input access: the program has it (kIOHIDAccessTypeGranted).

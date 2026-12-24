@@ -271,6 +271,236 @@ BitmapRepObj* new_bitmap_rep_from(const uint8_t* p, size_t n, const char* who) {
     return static_cast<BitmapRepObj*>(bitmap_rep_init_encoded(r, p, n, who));
 }
 
+// --- SF Symbol glyphs for controller button prompts (Cat Quest II's AppleNativePlugin) ---------------------------
+// macOS renders controller prompts with SF Symbols: the game's native plugin asks NSImage for a system symbol and
+// returns its PNG (base64) to C# for a Sprite. A real Mac draws the symbol; here a small built-in rasterizer draws
+// the familiar Xbox / PlayStation style button badge for the symbols controller prompts use (circles with A/B/X/Y,
+// rounded shoulders L/R, triggers LT/RT, menu / view, D-pad, sticks) into a transparent 64x64 PNG.
+
+uint32_t png_crc32(const uint8_t* p, size_t n, uint32_t crc = 0) {
+    crc = ~crc;
+    for (size_t i = 0; i < n; ++i) {
+        crc ^= p[i];
+        for (int k = 0; k < 8; ++k) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+    }
+    return ~crc;
+}
+void png_be32(std::vector<uint8_t>* out, uint32_t v) {
+    out->push_back(uint8_t(v >> 24)); out->push_back(uint8_t(v >> 16));
+    out->push_back(uint8_t(v >> 8)); out->push_back(uint8_t(v));
+}
+void png_chunk(std::vector<uint8_t>* out, const char type[4], const uint8_t* data, size_t n) {
+    png_be32(out, uint32_t(n));
+    const size_t at = out->size();
+    out->insert(out->end(), type, type + 4);
+    if (n) out->insert(out->end(), data, data + n);
+    png_be32(out, png_crc32(out->data() + at, 4 + n));
+}
+// Encodes RGBA pixels (top row first) as a PNG. False when zlib is unavailable.
+bool encode_png_rgba(const std::vector<uint8_t>& rgba, uint32_t w, uint32_t h, std::vector<uint8_t>* png) {
+    std::vector<uint8_t> raw;
+    raw.reserve((w * 4 + 1) * h);
+    for (uint32_t y = 0; y < h; ++y) {
+        raw.push_back(0);  // filter: none
+        const uint8_t* row = rgba.data() + size_t(y) * w * 4;
+        raw.insert(raw.end(), row, row + size_t(w) * 4);
+    }
+    std::vector<uint8_t> packed;
+    if (!zip::deflate_raw(raw.data(), raw.size(), &packed) || packed.empty()) return false;
+    // PNG's IDAT payload is a zlib stream, not bare DEFLATE: 2-byte header + raw deflate + big-endian Adler-32.
+    uint32_t ad_a = 1, ad_b = 0;
+    for (uint8_t c : raw) {
+        ad_a = (ad_a + c) % 65521u;
+        ad_b = (ad_b + ad_a) % 65521u;
+    }
+    std::vector<uint8_t> zlib_stream;
+    zlib_stream.reserve(packed.size() + 6);
+    zlib_stream.push_back(0x78);
+    zlib_stream.push_back(0x9C);
+    zlib_stream.insert(zlib_stream.end(), packed.begin(), packed.end());
+    png_be32(&zlib_stream, (ad_b << 16) | ad_a);
+    png->clear();
+    static const uint8_t sig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+    png->insert(png->end(), sig, sig + 8);
+    uint8_t ihdr[13] = {};
+    ihdr[0] = uint8_t(w >> 24); ihdr[1] = uint8_t(w >> 16); ihdr[2] = uint8_t(w >> 8); ihdr[3] = uint8_t(w);
+    ihdr[4] = uint8_t(h >> 24); ihdr[5] = uint8_t(h >> 16); ihdr[6] = uint8_t(h >> 8); ihdr[7] = uint8_t(h);
+    ihdr[8] = 8; ihdr[9] = 6;  // 8-bit RGBA
+    png_chunk(png, "IHDR", ihdr, sizeof(ihdr));
+    png_chunk(png, "IDAT", zlib_stream.data(), zlib_stream.size());
+    png_chunk(png, "IEND", nullptr, 0);
+    return true;
+}
+
+struct GlyphCanvas {
+    static constexpr int kN = 256;  // 64 pt * scale 4, the pixel size the game asks the plugin for
+    std::array<uint8_t, kN * kN> alpha{};  // 0..255 coverage
+    void render(const std::function<bool(float, float)>& inside) {
+        constexpr int kSS = 2;
+        const float to64 = 64.0f / float(kN);
+        for (int y = 0; y < kN; ++y) for (int x = 0; x < kN; ++x) {
+            int hits = 0;
+            for (int sy = 0; sy < kSS; ++sy) for (int sx = 0; sx < kSS; ++sx) {
+                const float px = (x + (sx + 0.5f) / kSS) * to64;
+                const float py = (y + (sy + 0.5f) / kSS) * to64;
+                if (inside(px, py)) ++hits;
+            }
+            alpha[y * kN + x] = uint8_t((hits * 255 + (kSS * kSS) / 2) / (kSS * kSS));
+        }
+    }
+    std::vector<uint8_t> rgba() const {
+        std::vector<uint8_t> out(kN * kN * 4);
+        for (int i = 0; i < kN * kN; ++i) {
+            out[i * 4 + 0] = out[i * 4 + 1] = out[i * 4 + 2] = 255;  // white; the game tints / uses it as UI mask
+            out[i * 4 + 3] = alpha[i];
+        }
+        return out;
+    }
+};
+
+bool g_rect_in(float x, float y, float cx, float cy, float hw, float hh, float r) {
+    const float dx = std::fabs(x - cx), dy = std::fabs(y - cy);
+    if (dx > hw || dy > hh) return false;
+    const float qx = std::max(dx - (hw - r), 0.0f), qy = std::max(dy - (hh - r), 0.0f);
+    return qx * qx + qy * qy <= r * r;
+}
+bool g_circle_in(float x, float y, float cx, float cy, float r) {
+    const float dx = x - cx, dy = y - cy;
+    return dx * dx + dy * dy <= r * r;
+}
+bool g_segment_in(float x, float y, float x0, float y0, float x1, float y1, float w) {
+    const float vx = x1 - x0, vy = y1 - y0;
+    const float wx = x - x0, wy = y - y0;
+    const float t = std::clamp((wx * vx + wy * vy) / (vx * vx + vy * vy + 1e-6f), 0.0f, 1.0f);
+    const float dx = x - (x0 + t * vx), dy = y - (y0 + t * vy);
+    return dx * dx + dy * dy <= (w * 0.5f) * (w * 0.5f);
+}
+const uint8_t* g_font_rows(char c) {
+    static const std::unordered_map<char, std::array<uint8_t, 7>> kFont = {
+        {'A', {0x0E,0x11,0x11,0x1F,0x11,0x11,0x11}}, {'B', {0x1E,0x11,0x11,0x1E,0x11,0x11,0x1E}},
+        {'C', {0x0E,0x11,0x10,0x10,0x10,0x11,0x0E}}, {'D', {0x1E,0x11,0x11,0x11,0x11,0x11,0x1E}},
+        {'E', {0x1F,0x10,0x10,0x1E,0x10,0x10,0x1F}}, {'F', {0x1F,0x10,0x10,0x1E,0x10,0x10,0x10}},
+        {'G', {0x0E,0x11,0x10,0x17,0x11,0x11,0x0E}}, {'H', {0x11,0x11,0x11,0x1F,0x11,0x11,0x11}},
+        {'I', {0x0E,0x04,0x04,0x04,0x04,0x04,0x0E}}, {'J', {0x07,0x02,0x02,0x02,0x02,0x12,0x0C}},
+        {'K', {0x11,0x12,0x14,0x18,0x14,0x12,0x11}}, {'L', {0x10,0x10,0x10,0x10,0x10,0x10,0x1F}},
+        {'M', {0x11,0x1B,0x15,0x15,0x11,0x11,0x11}}, {'N', {0x11,0x19,0x15,0x13,0x11,0x11,0x11}},
+        {'O', {0x0E,0x11,0x11,0x11,0x11,0x11,0x0E}}, {'P', {0x1E,0x11,0x11,0x1E,0x10,0x10,0x10}},
+        {'Q', {0x0E,0x11,0x11,0x11,0x15,0x12,0x0D}}, {'R', {0x1E,0x11,0x11,0x1E,0x14,0x12,0x11}},
+        {'S', {0x0F,0x10,0x10,0x0E,0x01,0x01,0x1E}}, {'T', {0x1F,0x04,0x04,0x04,0x04,0x04,0x04}},
+        {'U', {0x11,0x11,0x11,0x11,0x11,0x11,0x0E}}, {'V', {0x11,0x11,0x11,0x11,0x11,0x0A,0x04}},
+        {'W', {0x11,0x11,0x11,0x15,0x15,0x1B,0x11}}, {'X', {0x11,0x11,0x0A,0x04,0x0A,0x11,0x11}},
+        {'Y', {0x11,0x11,0x0A,0x04,0x04,0x04,0x04}}, {'Z', {0x1F,0x01,0x02,0x04,0x08,0x10,0x1F}},
+        {'0', {0x0E,0x11,0x13,0x15,0x19,0x11,0x0E}}, {'1', {0x04,0x0C,0x04,0x04,0x04,0x04,0x0E}},
+        {'2', {0x0E,0x11,0x01,0x02,0x04,0x08,0x1F}}, {'3', {0x1E,0x01,0x01,0x0E,0x01,0x01,0x1E}},
+        {'4', {0x02,0x06,0x0A,0x12,0x1F,0x02,0x02}}, {'5', {0x1F,0x10,0x1E,0x01,0x01,0x11,0x0E}},
+        {'6', {0x06,0x08,0x10,0x1E,0x11,0x11,0x0E}}, {'7', {0x1F,0x01,0x02,0x04,0x08,0x08,0x08}},
+        {'8', {0x0E,0x11,0x11,0x0E,0x11,0x11,0x0E}}, {'9', {0x0E,0x11,0x11,0x0F,0x01,0x02,0x0C}},
+        {'?', {0x0E,0x11,0x01,0x02,0x04,0x00,0x04}}, {'!', {0x04,0x04,0x04,0x04,0x04,0x00,0x04}},
+    };
+    auto it = kFont.find(c);
+    return it == kFont.end() ? nullptr : it->second.data();
+}
+// Draws centered text (height about 22 px for a single letter at scale 3).
+bool g_text_in(const std::string& s, float x, float y, float scale = 3.0f) {
+    const float gw = 5 * scale, gap = scale;
+    const float total = float(s.size()) * gw + float(s.size() ? s.size() - 1 : 0) * gap;
+    const float ox = 32.0f - total * 0.5f, oy = 32.0f - (7 * scale) * 0.5f;
+    int idx = 0;
+    for (char c0 : s) {
+        const char c = char(std::toupper(static_cast<unsigned char>(c0)));
+        const uint8_t* rows = g_font_rows(c);
+        if (rows) {
+            const float gx = ox + idx * (gw + gap);
+            const int px = int(std::floor((x - gx) / scale));
+            const int py = int(std::floor((y - oy) / scale));
+            if (px >= 0 && px < 5 && py >= 0 && py < 7 && (rows[py] & (0x10 >> px))) return true;
+        }
+        ++idx;
+    }
+    return false;
+}
+
+std::vector<uint8_t> make_symbol_png(const std::string& raw_name) {
+    std::string n;
+    for (char c : raw_name) n.push_back(char(std::tolower(static_cast<unsigned char>(c))));
+    enum class Shape { Letter, CircleLetter, Shoulder, Trigger, Bars, View, Dpad, Stick, Xbox, Unknown };
+    Shape shape = Shape::Unknown;
+    std::string label = "?";
+    auto has = [&](const char* s) { return n.find(s) != std::string::npos; };
+    auto tokens = std::vector<std::string>{};
+    {
+        size_t p = 0;
+        while (p <= n.size()) {
+            size_t q = n.find('.', p);
+            if (q == std::string::npos) q = n.size();
+            tokens.push_back(n.substr(p, q - p));
+            p = q + 1;
+        }
+    }
+    auto has_token = [&](const char* t) { return std::find(tokens.begin(), tokens.end(), t) != tokens.end(); };
+    if (has("xbox.logo") || has("xbox")) { shape = Shape::Xbox; label = "X"; }
+    else if (has("l.joystick") || has("left.joystick") || has("leftstick") || has("left_stick")) { shape = Shape::Stick; label = "L"; }
+    else if (has("r.joystick") || has("right.joystick") || has("rightstick") || has("right_stick")) { shape = Shape::Stick; label = "R"; }
+    else if (has("joystick")) { shape = Shape::Stick; label = "L"; }
+    else if (has("dpad") || has("d.pad") || has("d_pad") || has("direction")) { shape = Shape::Dpad; }
+    else if (has("trigger") || has("l2") || has("lt") || has_token("zl")) { shape = Shape::Trigger; label = has_token("r2") || has("right") || has_token("rt") ? "RT" : "LT"; }
+    else if (has("l1") || has("librar") || has("lb") || has("shoulder") || has("bumper") || has_token("l") || has("left.shoulder") || has("leftshoulder")) {
+        const bool right = has("r1") || has("rb") || has("right") || has_token("r");
+        shape = Shape::Shoulder; label = right ? "R" : "L";
+    } else if (has("r1") || has("r2") || has("rb")) { shape = Shape::Shoulder; label = has("r2") ? "RT" : "R"; }
+    else if (has("menu") || has("start") || has("hamburger") || has("line.3") || has("line3") || has("guide")) { shape = Shape::Bars; }
+    else if (has("view") || has("back") || has("select") || has("share") || has("square.on.square")) { shape = Shape::View; }
+    else if (has_token("a") || has("button.a") || has("a.circle") || has("a.square")) { shape = Shape::CircleLetter; label = "A"; }
+    else if (has_token("b") || has("button.b") || has("b.circle") || has("b.square")) { shape = Shape::CircleLetter; label = "B"; }
+    else if (has_token("x") || has("button.x") || has("x.circle") || has("x.square")) { shape = Shape::CircleLetter; label = "X"; }
+    else if (has_token("y") || has("button.y") || has("y.circle") || has("y.square")) { shape = Shape::CircleLetter; label = "Y"; }
+    else if (raw_name.size() == 1 && std::isalpha(static_cast<unsigned char>(raw_name[0]))) { shape = Shape::CircleLetter; label = std::string(1, char(std::toupper(raw_name[0]))); }
+
+    GlyphCanvas canvas;
+    const bool dpad_up = has("up"), dpad_down = has("down"), dpad_left = has("left"), dpad_right = has("right");
+    canvas.render([&](float x, float y) {
+        switch (shape) {
+            case Shape::CircleLetter:
+                return (g_circle_in(x, y, 32, 32, 27) && !g_circle_in(x, y, 32, 32, 22.5f)) || g_text_in(label, x, y, 3.0f);
+            case Shape::Shoulder:
+                return (g_rect_in(x, y, 32, 32, 28, 22, 12) && !g_rect_in(x, y, 32, 32, 23, 17, 8)) || g_text_in(label, x, y, 3.0f);
+            case Shape::Trigger:
+                return (g_rect_in(x, y, 32, 32, 26, 20, 9) && !g_rect_in(x, y, 32, 32, 21.5f, 15.5f, 6)) ||
+                       (label.size() > 1 ? g_text_in(label, x, y, 2.0f) : g_text_in(label, x, y, 3.0f));
+            case Shape::Bars:
+                return g_rect_in(x, y, 32, 21, 18, 2.5f, 2.5f) || g_rect_in(x, y, 32, 32, 18, 2.5f, 2.5f) ||
+                       g_rect_in(x, y, 32, 43, 18, 2.5f, 2.5f);
+            case Shape::View:
+                return (g_rect_in(x, y, 27, 27, 16, 16, 4) && !g_rect_in(x, y, 27, 27, 12, 12, 2)) ||
+                       (g_rect_in(x, y, 37, 37, 16, 16, 4) && !g_rect_in(x, y, 37, 37, 12, 12, 2));
+            case Shape::Dpad: {
+                const bool plus = (g_rect_in(x, y, 32, 32, 8, 24, 4) || g_rect_in(x, y, 32, 32, 24, 8, 4));
+                const bool hole = (g_rect_in(x, y, 32, 32, 4, 19, 1) && !dpad_up && !dpad_down) ||
+                                  (g_rect_in(x, y, 32, 32, 19, 4, 1) && !dpad_left && !dpad_right);
+                return plus && !hole;
+            }
+            case Shape::Stick:
+                return (g_circle_in(x, y, 32, 32, 27) && !g_circle_in(x, y, 32, 32, 22.5f)) || g_text_in(label, x, y, 3.0f);
+            case Shape::Xbox:
+                return (g_circle_in(x, y, 32, 32, 27) && !g_circle_in(x, y, 32, 32, 22.5f)) || g_text_in("X", x, y, 3.0f);
+            case Shape::Letter:
+            case Shape::Unknown:
+            default:
+                return (g_rect_in(x, y, 32, 32, 28, 22, 12) && !g_rect_in(x, y, 32, 32, 23, 17, 8)) || g_text_in("?", x, y, 3.0f);
+        }
+    });
+    std::vector<uint8_t> png;
+    if (!encode_png_rgba(canvas.rgba(), GlyphCanvas::kN, GlyphCanvas::kN, &png)) return {};
+    MLR_LOGI(kTag, "+[NSImage imageWithSystemSymbolName:'%s']: drew prompt glyph '%s' (%zu-byte PNG)", raw_name.c_str(),
+             label.c_str(), png.size());
+    return png;
+}
+
+// --- CGImageRef handed from -[NSImage CGImageForProposedRect:context:hints:] to -[NSBitmapImageRep initWithCGImage:] --
+// The game's AppleNativePlugin converts an NSImage to PNG by taking its CGImage, wrapping it in an NSBitmapImageRep
+// and asking for representationUsingType:properties:. This opaque holder carries the encoded pixels across that chain.
+using CGImageObj = CGImageCompat;
+
 // --- NSImage (side table: the class is registered without room for fields) ----------------------------------------
 struct ImageInfo {
     NSSize size{0.0, 0.0};
@@ -605,6 +835,11 @@ void register_appkit_files_and_images(loader::SymbolResolver& resolver) {
         if (!d) { if (self) objc::release_object(self); return nullptr; }
         return bitmap_rep_init_encoded(self, d->bytes.data(), d->bytes.size(), "-[NSBitmapImageRep initWithData:]");
     });
+    M(rep, "initWithCGImage:", +[](BitmapRepObj* self, SEL, CGImageObj* cg) -> void* {
+        if (!self) return nullptr;
+        if (!cg || cg->png.empty()) { objc::release_object(self); return nullptr; }
+        return bitmap_rep_init_encoded(self, cg->png.data(), cg->png.size(), "-[NSBitmapImageRep initWithCGImage:]");
+    });
     CM(rep, "imageRepWithData:", +[](ObjcClass*, SEL, CFDataObj* d) -> void* {
         if (!d) return nullptr;
         BitmapRepObj* r = new_bitmap_rep_from(d->bytes.data(), d->bytes.size(), "+[NSBitmapImageRep imageRepWithData:]");
@@ -643,6 +878,13 @@ void register_appkit_files_and_images(loader::SymbolResolver& resolver) {
         if (!r || !r->encoded) return nullptr;
         return objc::autorelease_object(new_data(r->encoded->data(), r->encoded->size()));
     });
+    M(rep, "representationUsingType:properties:", +[](BitmapRepObj* r, SEL, uint64_t type, void*) -> void* {
+        // Encoded images (including the SF Symbol PNGs NSImage makes) are handed back as they are; the caller asks
+        // for NSBitmapImageFileTypePNG (4). Raw -bitmapData buffers without an encoded form are not exportable here.
+        (void)type;
+        if (!r || !r->encoded) return nullptr;
+        return objc::autorelease_object(new_data(r->encoded->data(), r->encoded->size()));
+    });
 
     // --- NSImage ---
     if (ObjcClass* img = objc::lookup_class("NSImage")) {
@@ -651,6 +893,15 @@ void register_appkit_files_and_images(loader::SymbolResolver& resolver) {
         M(img, "initWithContentsOfFile:", +[](void* self, SEL, void* path) -> void* {
             return image_init_with_file(self, cf_string_utf8(path));
         });
+        CM(img, "imageWithSystemSymbolName:accessibilityDescription:",
+           +[](ObjcClass* c, SEL, void* name, void*) -> void* {
+               const std::string sym = cf_string_utf8(name);
+               std::vector<uint8_t> png = make_symbol_png(sym);
+               if (png.empty()) return nullptr;
+               void* image = objc::alloc_object(c, sizeof(objc::ObjcObject));
+               image = image_init_with_bytes(image, png.data(), png.size(), "SF Symbol '" + sym + "'");
+               return image ? objc::autorelease_object(static_cast<objc::ObjcObject*>(image)) : nullptr;
+           });
         M(img, "initByReferencingFile:", +[](void* self, SEL, void* path) -> void* {
             return image_init_with_file(self, cf_string_utf8(path));
         });
@@ -692,6 +943,22 @@ void register_appkit_files_and_images(loader::SymbolResolver& resolver) {
             }
             if (!r || !r->encoded) return nullptr;
             return objc::autorelease_object(new_data(r->encoded->data(), r->encoded->size()));
+        });
+        M(img, "CGImageForProposedRect:context:hints:", +[](void* self, SEL, void*, void*, void*) -> void* {
+            BitmapRepObj* r = nullptr;
+            {
+                std::lock_guard lock(g_images_mtx);
+                auto it = g_images.find(self);
+                if (it != g_images.end()) r = it->second.rep;
+            }
+            if (!r || !r->encoded || r->encoded->empty()) return nullptr;
+            auto* cg = new CGImageObj;
+            cg->png = *r->encoded;
+            cg->width = static_cast<uint32_t>(r->width);
+            cg->height = static_cast<uint32_t>(r->height);
+            MLR_LOGI(kTag, "-[NSImage CGImageForProposedRect:context:hints:]: %ux%u, %zu bytes", cg->width, cg->height,
+                     cg->png.size());
+            return cg;
         });
     }
 

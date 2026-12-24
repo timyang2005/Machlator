@@ -16,6 +16,14 @@
 
 namespace machlator::frameworks {
 
+// Opaque CGImageRef produced by -[NSImage CGImageForProposedRect:context:hints:] and consumed by
+// -[NSBitmapImageRep initWithCGImage:] (Cat Quest II's AppleNativePlugin). Carries the encoded PNG and its size.
+struct CGImageCompat {
+    std::vector<uint8_t> png;
+    uint32_t width = 0;
+    uint32_t height = 0;
+};
+
 struct DisplayConfig {
     uint32_t width = 1920;
     uint32_t height = 1080;
