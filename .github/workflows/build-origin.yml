@@ -1,0 +1,92 @@
+name: Build origin v0.4.12
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-origin-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: 0.4.12
+      LABEL: 0.4.12-origin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain cache (JDK, Kotlin, Android SDK / NDK)
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: apk-toolchain-${{ hashFiles('tools/toolchain.py') }}
+
+      - name: Checkout upstream v0.4.12 source
+        run: |
+          cp .github/machlator-keystore.b64 /tmp/machlator-keystore.b64
+          git fetch --depth 1 https://github.com/K1rAQu/Machlator.git refs/tags/v0.4.12
+          git checkout -f FETCH_HEAD
+          grep -q 'android:versionCode="313"' android-app/src/main/AndroidManifest.xml
+          grep -q 'android:versionName="0.4.12"' android-app/src/main/AndroidManifest.xml
+          grep -q 'versionCode = 313' android-app/build.gradle.kts
+          grep -q 'versionName = "0.4.12"' android-app/build.gradle.kts
+
+      - name: Prepare signing key and pin version
+        run: |
+          mkdir -p work
+          base64 -d /tmp/machlator-keystore.b64 > work/debug.keystore
+          echo "ff712f31c3fe43f8f2646cd14c36845e40ddb744ccf49f50dc498ef5197841e3  work/debug.keystore" | sha256sum -c -
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("tools/build_apk.py")
+          s = p.read_text(encoding="utf-8")
+          old = "    version_code, version_name = next_version()"
+          assert old in s
+          s = s.replace(old, '    version_code, version_name = 313, "0.4.12"', 1)
+          old2 = "    store_version(version_code, version_name)"
+          assert old2 in s
+          s = s.replace(old2, "    pass  # keep upstream version", 1)
+          p.write_text(s, encoding="utf-8")
+          EOF
+
+      - name: Build the origin APKs
+        env:
+          MACHLATOR_FULL_SPEED: "1"
+        run: python3 tools/build_apk.py --ludashi --pubg --accept-licenses
+
+      - name: Name the APKs
+        run: |
+          mkdir -p out
+          cp work/Machlator.apk "out/Machlator-${LABEL}.apk"
+          cp work/Machlator-ludashi.apk "out/Machlator-${LABEL}-ludashi.apk"
+          cp work/Machlator-pubg.apk "out/Machlator-${LABEL}-pubg.apk"
+          cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: machlator-origin-apks
+          path: |
+            out/*.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish pre-release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.4.12-origin -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            for a in $(gh release view v0.4.12-origin -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+              gh release delete-asset v0.4.12-origin "$a" -R "$GITHUB_REPOSITORY" -y || true
+            done
+            gh release upload v0.4.12-origin out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY"
+          else
+            gh release create v0.4.12-origin out/*.apk out/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Machlator 0.4.12-origin" \
+              --notes "Built from the unmodified source of upstream K1rAQu/Machlator tag v0.4.12. Label: 0.4.12-origin. versionName 0.4.12, versionCode 313 unchanged." \
+              --prerelease
+          fi
