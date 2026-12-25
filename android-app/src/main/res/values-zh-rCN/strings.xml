@@ -13,7 +13,6 @@
     <string name="a_game_is_already_running_return">已有游戏正在运行。请从其通知返回并先关闭它。</string>
     <string name="a_game_is_running_close_it">有游戏正在运行。请先关闭它。</string>
     <string name="a_game_protected_by_steam_s">受 Steam DRM 封装保护的游戏会下载但无法启动；不会移除该封装。</string>
-    <string name="a_game_that_shows_its_frame">像 0.5.17 之前一样，游戏在将帧交给显卡后立即显示时会再次等待显卡完成先前的工作。仅供对比（Unity 游戏、《匹诺曹的谎言》）。</string>
     <string name="a_game_thread_that_waits_for">像以前一样，通过反复读取时钟等待下一帧的游戏线程会占满一个核心；关闭后它会以短时间休眠代替。用于对比负载和流畅度。</string>
     <string name="a_large_game_takes_a_minute">大型游戏启动大约需要一两分钟。</string>
     <string name="a_reset_brings_them_back_if">重置后它们会恢复运行；如果某个着色器确实导致 GPU 崩溃，两次故障后会再次被禁用。\n%1$s</string>
@@ -24,9 +23,6 @@
     <string name="a_tap_puts_the_game_s">点一下会切换到游戏的下一个布局（步行 / 驾驶、手柄 / 键鼠）。</string>
     <string name="a_tap_switches_what_a_finger">点一下可切换键鼠布局中手指的作用（当游戏显示光标时）：光标位于手指下方（触摸），或由手指操控指针，类似笔记本触控板（鼠标）。</string>
     <string name="a_test_for_games_that_end">用于排查因显卡芯片挂起而结束的游戏：日志会指出它卡在哪个对象上。请勿开启“GPU breadcrumbs”。帧率会降低。</string>
-    <string name="a_test_for_games_that_end_2">用于排查在 Turnip 上以丢失显卡芯片结束的游戏：游戏不再需要的管线永远不会被销毁，这样驱动就不会把新的着色器代码放到它们的位置。游戏运行越久，占用内存越多。</string>
-    <string name="a_test_for_games_that_lose">用于排查在 Turnip 上丢失显卡芯片的游戏：像素着色器的输入与输出使用各自独立的寄存器。仅在本次运行中修改我们的驱动副本。对高通驱动无效。</string>
-    <string name="a_test_for_games_that_lose_2">用于排查在 Turnip 上丢失显卡芯片的游戏（Adreno 7xx / 8xx）：着色器编译器将整组像素共用的值保存在普通寄存器中，而不是该组的共享寄存器中。着色器会重新编译到独立缓存中，运行速度可能变慢。对高通驱动无效。</string>
     <string name="a_test_for_games_whose_frame">针对帧率受几何体限制的游戏（Unity）的测试：GPU 会绕过 CPU 缓存读取网格。请在同一场景对比开启和关闭的帧率，并发送两份日志。需要在 CPU 上回读缓冲区的游戏可能会变慢。</string>
     <string name="a_user_ini_from_an_old">发现了旧版本遗留的 user.ini：它会在每次启动时应用，可能与预设冲突。</string>
     <string name="a_windows_game_in_a_wrapper">%1$s 封装的 Windows 游戏（eON、Cider 或 Wine）：Machlator 无法运行它。</string>
@@ -471,7 +467,6 @@
     <string name="fire_and_aim_rt">开火并瞄准：RT</string>
     <string name="first_game_note">从商店下载、解包 .dmg 镜像、选择包含游戏的文件夹，或从电脑运行。</string>
     <string name="first_what_the_game_would_stand">首先编译游戏会停顿等待的部分。只需完成一次。</string>
-    <string name="five_minutes_per_start_at_most">" 每次启动最多五分钟，其余稍后完成。"</string>
     <string name="floating">浮动</string>
     <string name="floating_stick">浮动摇杆</string>
     <string name="floating_stick_with_run">浮动摇杆（含奔跑）</string>
@@ -893,7 +888,6 @@
     <string name="logs_and_diagnostics">日志与诊断</string>
     <string name="logs_every_fault_the_game_s">记录游戏自身处理程序捕获的每次故障（用于崩溃处理程序会挂起的游戏）。</string>
     <string name="logs_section_note">启动器日志、清理</string>
-    <string name="logs_the_shaders_static_initializers_the">记录转换器所求值的着色器静态初始化器。</string>
     <string name="look">外观</string>
     <string name="look_before_a_game_starts">启动游戏前检查</string>
     <string name="look_before_a_game_starts_note">当 Steam 上有新版本时，启动器会询问是更新还是直接游玩。未经您同意不会下载任何内容。</string>
@@ -1086,9 +1080,7 @@
     <string name="on_by_default_no_man_s_3">默认开启。《无人深空》且设置了纹理大小上限时：游戏会在 GPU 上绘制并压缩纹理，超过上限的尺寸会被跳过，因此世界加载时的卡顿更短。如果飞船、生物或建筑纹理错误，可取消勾选并进行对比。</string>
     <string name="on_by_default_opengl_errors_go">默认开启：将 OpenGL 错误写入日志。取消勾选可检查收集这些错误是否影响速度。</string>
     <string name="on_by_default_our_fast_allocator">默认开启：我们为 Turnip 的小块内存实现的快速分配器，可加快着色器和管线的构建。如果游戏崩溃，可取消勾选进行对比。对高通驱动无效：它始终使用 Android 自带分配器。</string>
-    <string name="on_by_default_the_game_s">默认开启：使用 Steam 启动前会将游戏存档与 Steam Cloud 比较，并采用较新的版本；游戏的改动会在结束时上传到云端。取消勾选则不改动它们。</string>
     <string name="on_by_default_the_graphics_chip">默认开启：显卡会告诉游戏哪些对象被其他对象遮挡，从而不绘制它们。如果显卡挂起，可取消勾选进行对比；此时游戏会绘制更多内容，运行速度可能变慢。</string>
-    <string name="on_by_default_the_upload">默认开启：游戏中有改动的存档会上传到 Steam Cloud。云端副本在被替换前会保留在手机上。取消勾选则仅下载。</string>
     <string name="on_by_default_turnip_adreno_8xx">默认开启（Turnip，Adreno 8xx）：像素着色器会保留辅助像素直到最后一次纹理读取之后。原版 Turnip 会更早结束辅助像素，导致之后的纹理读取时丢失显卡芯片（《生化危机：村庄》新游戏）。取消勾选可进行对比。着色器会重新编译一次。对高通驱动无效。</string>
     <string name="on_by_default_unreal_engine_4">默认开启。虚幻引擎 4 和 5：引擎自身的图形对象会像在 Mac 上一样被释放，因此它能知道纹理占用了多少内存并保持纹理清晰。以 nxnative 打包的游戏也会以同样方式释放旧纹理。如果游戏开始崩溃，可取消勾选并进行对比。</string>
     <string name="on_screen_controls">屏幕触控控件</string>
@@ -1628,7 +1620,6 @@
     <string name="the_steam_host_did_not_get">Steam 主机未能及时就绪（最后状态：%1$s）。</string>
     <string name="the_steam_host_stopped">Steam 主机已停止。</string>
     <string name="the_store_has_no_files_of">商店没有此游戏的 Mac 文件。</string>
-    <string name="the_stricter_form_of_the_test">上一项测试的更严格形式，如果开启后游戏仍会丢失显卡芯片：显卡的每个核心一次只处理一组像素。可能会慢很多。</string>
     <string name="the_swipe_turns_the_camera_with">滑动时旋转视角的方式</string>
     <string name="the_system_refused_some_requests_threads">%1$s：系统拒绝了部分请求（%2$s 个线程，详见日志）</string>
     <string name="the_tail_of_the_log_appears">启动游戏后，日志末尾会显示在这里。</string>
@@ -1746,9 +1737,7 @@
     <string name="turbo_button">连发按钮</string>
     <string name="turbo_repeats_while_held">连发：按住时连续触发</string>
     <string name="turned_on_in_the_game_graphics">已开启游戏内设置：图形 → 帧生成 → MetalFX。当前未生效。</string>
-    <string name="turnip_draws_whose_size_the_graphics">Turnip：显卡自行计算尺寸的绘制会按原样提交，包括空绘制。自 0.5.29 起除《刺客信条：影》外所有游戏都采用此方式；仅在该游戏中用于对比。</string>
     <string name="turnip_shaders_check_the_range_of">Turnip：着色器仍像以前一样自行检查每次从缓冲纹理读取的范围，尽管驱动也会检查。速度较慢；如果模型撕裂或拉伸，可开启此选项进行对比。着色器会重新翻译一次。</string>
-    <string name="turnip_the_graphics_chip_leaves_out">Turnip：对于显卡自行计算尺寸的绘制，会像 0.4.95–0.5.28 那样跳过空绘制。用于排查因显卡挂起而结束的游戏。</string>
     <string name="turns_off_turnip_s_lrz_an">关闭 Turnip 的 LRZ（早期深度测试）。如果游戏因显卡芯片挂起而关闭，可以尝试开启；可能会运行得更慢。对高通驱动无效。</string>
     <string name="type_this_code_in_the_machlator">请在 %1$s 上的 Machlator Host 窗口中输入此代码。该代码用于确认是此手机与该电脑直接通信，而非中间人。</string>
     <string name="unavailable_in_this_run_the_shader">本次运行不可用：着色器预热时不显示游戏画面。</string>
@@ -1860,10 +1849,66 @@
     <string name="zero_new_textures">新纹理清零</string>
     <string name="zoom">放大 +</string>
     <string name="zoom_2">缩小 −</string>
-    <string name="switch_icb_unpack">用于对比。由图形芯片自行生成的绘制批次（《刺客信条：影》）会经过游戏命令缓冲区的副本，与 0.5.88 及之前相同，而不是直接使用游戏自身的表。</string>
     <string name="queue_d_later">" + %d 个稍后"</string>
     <string name="fsr_3_1_mode">FSR 3.1 模式</string>
     <string name="fsr_3_1_mode_about">质量模式会为每个像素采样更多次：细节闪烁更少，GPU 负载略高。渲染分辨率保持不变。</string>
     <string name="switch_event_order">默认开启：当游戏使用两条命令队列时，它们的工作会按照游戏通过事件（MTLEvent）要求的顺序执行。\"0\" = 按提交顺序执行，与 0.5.90 及之前版本相同，便于对比画面。</string>
     <string name="switch_gpu_fault_go_on">Turnip 默认开启：图形芯片偶发一次故障后游戏继续运行；画面可能短暂异常。\"0\" = 和以前一样，首次故障即结束游戏，并在日志中记录该内存地址。</string>
+    <string name="a_game_is_still_open">游戏仍在运行</string>
+    <string name="close_the_game">关闭游戏</string>
+    <string name="closing_it_here_loses">如果其画面已经消失，说明它已卡死。在这里关闭会立即结束游戏：未保存的进度将会丢失。</string>
+    <string name="gpu_advice_noconform">为游戏开启 Turnip 标志“noconform”。</string>
+    <string name="gpu_advice_other_build">尝试驱动程序的另一个构建版本。</string>
+    <string name="gpu_advice_panvk">PanVK 驱动可能有帮助：安装一个并为该游戏选择它。</string>
+    <string name="gpu_advice_too_old">此 GPU 对这类游戏来说太旧了。</string>
+    <string name="gpu_advice_turnip">安装 Turnip 驱动并为该游戏选择它。</string>
+    <string name="gpu_problem_no_bindless">此图形驱动缺少游戏必需的函数：画面可能保持黑屏。</string>
+    <string name="gpu_problem_no_device">图形驱动未启动。</string>
+    <string name="gpu_problem_no_int64">此图形驱动在着色器中不支持 64 位整数：画面可能保持黑屏。</string>
+    <string name="gpu_problem_old_vulkan">此图形驱动早于 Vulkan 1.3：画面会出错。</string>
+    <string name="steam_cloud_sync">同步存档</string>
+    <string name="steam_cloud_sync_note">通过 Steam 启动前会从 Steam Cloud 获取较新的存档；游戏结束时的改动会上传回云端。如果两边都有改动，Machlator 会询问保留哪一份。被替换的副本保留在手机上。关闭后不处理存档。</string>
+    <string name="switch_a8_format">默认开启：仅存储透明度的图片（A8）会得到着色器写入的透明度。取消勾选后改为写入红色，与 0.5.95 及以前相同。如果阴影、文字或烟雾异常，请尝试关闭。</string>
+    <string name="switch_apple8">针对此游戏的测试：告诉游戏显卡是 Apple 第 8 代（M2），以便它可以用一次通道绘制小几何体而非两次。对比开启和关闭时的帧率和画面。需要支持 64 位原子操作的驱动；缺少时会在日志中说明。</string>
+    <string name="switch_args_ring_lean">测试项：绘制的参数表（args ring）保留两块 16 MB 的分块；额外的一块在 600 帧未使用后释放，下一块会在独立线程上提前创建，而不是在录制线程上。大多数游戏可少占 16–32 MB 显存。日志行 Args ring 会显示创建和释放的分块数。</string>
+    <string name="switch_checked_access">默认开启：由 Direct3D 移植的游戏（《刺客信条：影》）的着色器会在开头一次性读取对整个绘制都相同的数值，尽管每个数值各自都有缓冲区长度检查；其带检查的写入开销也更低。这可减轻显卡负担。取消勾选后着色器会按以前的方式重新构建。如果物体、光照或特效显示异常，请尝试关闭。</string>
+    <string name="switch_clock_starved">速度测试：显卡在等待处理器时也可以运行在更高的频率。手机会更热，电池耗电更快。</string>
+    <string name="switch_compress_mips">针对 Adreno 的速度测试：游戏计算着色器写入多种尺寸的图片（辉光、反射、用于遮挡视野外物体的深度）可以像 0.4.35 之前那样由显卡驱动压缩存储。请在相同位置对比开启和关闭时的 FPS，并留意是否有色块、灯光周围异常辉光以及闪烁或消失的物体。对 Mali 无效。</string>
+    <string name="switch_draw_merge">针对虚幻引擎 5 雾气的速度测试：原本许多小的层会作为少数几次大绘制提交给 GPU，从而节省处理器时间。如果雾或其光照显示异常，请关闭。切换后游戏着色器会重新编译一次。</string>
+    <string name="switch_empty_fragment">速度测试，仅 Turnip：对于阴影和深度，图形驱动会跳过其中无人读取的颜色、法线和纹理坐标。仅在 0.6.7 默认开启：开启后《刺客信条：影》出现更多显卡芯片故障（白色闪烁、崩溃）。</string>
+    <string name="switch_even_presents">针对有限帧率游戏（包括温控降到的 30 FPS）的流畅度测试：每一帧在屏幕上停留相同的时间，而不是一完成就显示。画面会延迟几毫秒。开启和关闭时缓慢转动镜头并对比。使用帧生成或没有帧率限制时无效。</string>
+    <string name="switch_field_checks">默认开启：由 Direct3D 移植的游戏着色器只检查一次整条记录是否位于缓冲区范围内，而不是对每个读取的数值各检查一次。这样着色器更短。取消勾选后每个数值各自检查，与 0.6.3 及以前相同；着色器届时会重新构建。如果物体或光照异常，请尝试关闭。</string>
+    <string name="switch_grid_constant">速度测试。对于没有网格的调度，计算着色器不再在每个线程中检查自己是否位于调度网格之外。请在相同位置对比开启和关闭时的 FPS。开启后每个计算着色器在首次使用时会再构建一次，因此前几分钟（包括之后的启动）会卡顿；请在那之后再评估 FPS。</string>
+    <string name="switch_heap_ranges">默认开启，仅在游戏内存按需分配时才起作用（MACHLATOR_SPARSE_HEAPS 或该游戏的设置；Turnip）：游戏的每个堆在 GPU 上保持一个地址，手机内核直接把内存放在其下。取消勾选后，堆中的每个缓冲区和纹理都会像 0.6.10 及以前那样通过 GPU 队列逐个绑定。用于对比帧率或画面出错时。</string>
+    <string name="switch_heap_reserve">针对加载新区域时会短暂卡住的游戏的测试：提前准备最多两块大的显存块。需要内存较大的手机；可用内存低于 1.5 GB 时会归还这些块。</string>
+    <string name="switch_helper_end_swap">针对 Adreno 8xx 上 Turnip 的速度测试。同时还会写入图像的地形着色器改为在结尾用一次操作保留辅助像素，而不是每次读取纹理后都执行。请在相同位置对比开启和关闭时的 FPS。如果画面破碎或游戏以显卡错误结束，请取消勾选。开启后的首次启动会重新构建着色器。</string>
+    <string name="switch_helper_tex_off">使用 Turnip 驱动时此游戏自动关闭以提高速度。如果游戏以显卡错误退出，请勾选。</string>
+    <string name="switch_honest_nan">用于排查画面中的彩色或黑色方块。着色器对无效数值（除以零、对负数开方）的处理与 Metal 规范一致，而不是采用显卡驱动认为更快的方式。会略微降低速度。开启后的首次启动会重新构建着色器。</string>
+    <string name="switch_honest_nan_on">对 nxnative 打包的游戏默认开启：着色器处理无效数值（除以零、对负数开方）的方式与主机一致。取消勾选以进行对比。更改后的首次启动会重新构建着色器。</string>
+    <string name="switch_join_passes">速度测试：当游戏在新的步骤中继续向同一张画面绘制时，显卡会留在同一个通道内，而不是把画面写入内存再读回。《流放之路 2》每帧大约这样做十次。请在相同位置对比开启和关闭时的 FPS，并观察烟雾、雾气和水面的边缘。</string>
+    <string name="switch_join_submits">默认开启：当游戏使用两条命令队列时，命令缓冲区只会在另一条队列可能提前需要某部分的位置切分，并且该部分会与其后的内容一起交给 GPU。取消勾选后，每次等待都会切分并分别提交各部分，与 0.6.5 及以前相同。用于对比帧率或画面出错时。</string>
+    <string name="switch_joined_reads">针对由 Direct3D 移植的游戏（《刺客信条：影》）的速度测试。逐个读取顶点相邻数据且每次各自做边界检查的顶点着色器，改为检查一次并一起读取。请在相同位置对比开启和关闭时的 FPS；如果模型显示破损或有空洞，请取消勾选。开启后的首次启动会重新构建着色器。</string>
+    <string name="switch_keep_memory">针对持续加载纹理的游戏的速度测试：刚释放的显存会保留最多一分钟（最多 832 MB）并再次利用，从而减少短暂停顿。手机内存不足时会被归还。</string>
+    <string name="switch_lazy_code">测试项：游戏的代码在首次运行时才从文件读取，每次 16 KB，而不是启动时全部读入。游戏从不执行的代码不占内存（大型游戏有 150–400 MB 代码）。每块首次使用会多花几微秒。</string>
+    <string name="switch_limit_at_present">nxnative 打包的游戏：帧率限制在画面显示处生效，使帧间隔均匀。\"0\" = 和以前一样在游戏请求下一帧处生效。</string>
+    <string name="switch_mali_const_hoist">针对使用手机自带驱动的 Mali 的速度测试。着色器在用到常量时才读取，而不是一开始全部读取；使用 PanVK 时始终如此。请在相同位置对比开启和关闭时的 FPS。开启后的首次启动会重新构建着色器。</string>
+    <string name="switch_mem_reserve">对于内存耗尽就会被关闭的游戏：当可用 RAM 低于此 MiB 数时，不再为它分配更多显存。少数游戏会减少纹理继续运行，大多数会结束。默认关闭：Android 会自行腾出空间。</string>
+    <string name="switch_memory_twice">nxnative 打包的游戏：同一块内存可以同时位于游戏和显卡两处而无需复制。许多使用流式纹理的游戏需要此功能。\"0\" = 拒绝此类请求。</string>
+    <string name="switch_mesh_fallback">默认开启：当显卡驱动没有网格着色器（VK_EXT_mesh_shader），或 MACHLATOR_MESH_SHADERS 为 \"0\" 时，游戏用网格着色器绘制的内容会在渲染通道前由计算着色器计算。\"0\" = 与 0.6.10 及以前一样跳过这些绘制。</string>
+    <string name="switch_mesh_shaders">默认开启：游戏用网格着色器（mesh shader）绘制的内容（部分游戏中的草、树叶、地面），如果显卡驱动支持 VK_EXT_mesh_shader，就由驱动自身的网格着色器处理。\"0\" = 由计算着色器计算，与不支持该扩展的驱动相同（见 MACHLATOR_MESH_FALLBACK）。</string>
+    <string name="switch_metal4_dlss">使用 DLSS 的 nxnative 打包 Switch 2 游戏：画面由所选放大器（FSR、SGSR）放大。\"0\" = 简单拉伸，画面模糊但开销更低。</string>
+    <string name="switch_msaa">默认开启：请求多重采样（MSAA）的游戏会得到该效果，边缘平滑。会消耗内存和显卡时间。取消勾选后画面每像素一个采样，与 0.5.95 及以前相同。如果画面破碎或游戏变慢，请尝试关闭。也可以在游戏自身设置中关闭 MSAA。</string>
+    <string name="switch_on_with_turnip">使用 Turnip 驱动时此游戏自动开启（在 Adreno 830 的一台设备上实测）。取消勾选以进行对比。</string>
+    <string name="switch_on_with_turnip_830">使用 Turnip 驱动且在 Adreno 830 上时，此游戏自动开启，仅限该条件。取消勾选以进行对比。</string>
+    <string name="switch_only_drawn">测试项：着色器和管线只在游戏用其绘制时才编译，不会提前编译。可减轻处理器负担和发热；部分内容可能稍晚出现，遇到新特效时会有短暂停顿。</string>
+    <string name="switch_pack_maps">默认开启：游戏的小内存块会被紧挨着放置，使 Linux 统计到的数量更少（它允许 65530 个，超过后游戏结束）。\"0\" = 由系统逐个放置，与 0.5.93 及以前相同。</string>
+    <string name="switch_pad_xinput_order">适用于为 Windows 制作、后转为 Mac 版的 Unity 游戏：手柄按键和摇杆按 Windows 上 Xbox 手柄的顺序排列，并且从一开始就连接。运行时会自动识别这类游戏；仅在游戏响应错误按键时才勾选。在原生 Mac 游戏中，按键会错乱或每次按下都被计算两次。</string>
+    <string name="switch_pad_xinput_order_own">默认开启：本游戏由 Windows 版转换而来，因此手柄按键和摇杆按 Windows 上 Xbox 手柄的顺序排列，并且从一开始就连接。如果游戏响应错误按键或每次按下都被计算两次，请取消勾选。</string>
+    <string name="switch_pass_overlap">针对 Arm Mali 的速度测试：当一个渲染通道还在填充前一通道的像素时，如果当前形状不需要从那里取数据，显卡就同时处理当前通道的形状。请在相同位置对比开启和关闭时的 FPS，并留意是否有形状闪烁或消失。对其他显卡无效。</string>
+    <string name="switch_shaders_steady">nxnative 打包的游戏：提前编译的着色器每次编译一两个，并避开最快的核心，因此手机发热更少。\"0\" = 任意核心上最多同时编译四个。</string>
+    <string name="switch_submit_thread">针对 Turnip 的速度测试。显卡驱动从一开始就在自己的线程上把游戏的工作提交给 GPU，而不是在游戏线程上。请在相同位置对比开启和关闭时的 FPS 和处理器负载。</string>
+    <string name="switch_vis_mark">针对会向 GPU 查询大量隐藏物体的游戏（虚幻引擎）的速度测试：由绘制本身标记某个物体被看到，替代为每个物体分别启动和停止的计数器。如果物体在墙角边缘消失或闪烁，请关闭。切换后游戏着色器会重新编译一次。</string>
+    <string name="switch_volumes_direct">速度测试。烟雾和玻璃中的光照直接绘制到其体积中，不再来回复制。请在相同位置对比开启和关闭时的 FPS 和画面：如果场景变暗，请关闭。</string>
+    <string name="switch_zone_blocks">游戏的大块内存像以前一样从 Android 逐个申请。仅在游戏更新后开始崩溃时开启：关闭此项时，长时间游戏可能用完这些大块内存。</string>
+    <string name="the_start_waits_only_for_a">启动只等待其中一部分，其余部分会在游戏过程中构建。</string>
 </resources>
