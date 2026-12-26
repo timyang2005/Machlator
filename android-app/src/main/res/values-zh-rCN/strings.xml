@@ -667,6 +667,8 @@
     <string name="guard_on">温控开启</string>
     <string name="gyroscope_aiming">陀螺仪瞄准</string>
     <string name="gyroscope_speed">陀螺仪速度</string>
+    <string name="gyroscope_speed_up_down">陀螺仪上下速度</string>
+    <string name="gyroscope_speed_up_down_hint">以陀螺仪速度的百分比表示。许多游戏上下转动视角比左右更慢：可在此调高。</string>
     <string name="gyroscope_while_it_is_on">按住时使用陀螺仪</string>
     <string name="h_264_plays_everywhere_h_265">H.264 兼容性最好。H.265 文件更小，但较旧的程序可能无法打开。</string>
     <string name="h_min_left">剩余 %1$s 小时 %2$s 分钟</string>
@@ -920,7 +922,7 @@
     <string name="mali_drivers_note">此手机使用 Mali GPU：目前游戏只能部分运行。如果游戏在显示场景时退出，请尝试 PanVK 驱动。这些驱动来自各自作者且属于实验性；请下载 adrenotools 格式的包并在此安装。</string>
     <string name="map">地图</string>
     <string name="marked_buttons">标记的按钮</string>
-    <string name="marked_buttons_only_while_a_button">“标记的按钮”：仅当按住标记了“按住时使用陀螺仪”的按钮时生效，例如瞄准按钮。</string>
+    <string name="marked_buttons_only_while_a_button">“标记的按钮”：仅当按住标记了“按住时使用陀螺仪”的按钮时生效，例如瞄准按钮。连接手柄时：按住手柄左扳机时生效。若手柄自带陀螺仪则使用其陀螺仪；如果视角自行移动，请将手柄放下两秒，它会重新找到静止位置。</string>
     <string name="max_clock">最高频率</string>
     <string name="max_clock_the_highest_clock_heat">最高频率：发热允许范围内的最高频率。常醒：GPU 永不休眠。两者都会增加发热。</string>
     <string name="may_need_a_restart">可能需要重启</string>
@@ -1871,6 +1873,12 @@
     <string name="switch_a8_format">默认开启：仅存储透明度的图片（A8）会得到着色器写入的透明度。取消勾选后改为写入红色，与 0.5.95 及以前相同。如果阴影、文字或烟雾异常，请尝试关闭。</string>
     <string name="switch_apple8">针对此游戏的测试：告诉游戏显卡是 Apple 第 8 代（M2），以便它可以用一次通道绘制小几何体而非两次。对比开启和关闭时的帧率和画面。需要支持 64 位原子操作的驱动；缺少时会在日志中说明。</string>
     <string name="switch_args_ring_lean">测试项：绘制的参数表（args ring）保留两块 16 MB 的分块；额外的一块在 600 帧未使用后释放，下一块会在独立线程上提前创建，而不是在录制线程上。大多数游戏可少占 16–32 MB 显存。日志行 Args ring 会显示创建和释放的分块数。</string>
+    <string name="switch_bg3_patches">默认开启：《博德之门 3》对游戏自身代码所做的全部提速修改。取消勾选后，游戏会以原本的方式运行，速度较慢。</string>
+    <string name="switch_bg3_slices">默认开启：《博德之门 3》每个线程都从各自的分片读取绘制常量。如果地面或某个物体短暂显示成另一个物体的纹理，请取消勾选。</string>
+    <string name="switch_nopreamble">Turnip 编译器不生成前导代码（着色器在一次绘制中统一计算一次的部分）。如果纹理或地面闪烁，请尝试开启；可能运行较慢，且首次启动会重新编译着色器。对高通驱动无效。</string>
+    <string name="switch_nopreamble_on">此游戏在此手机上默认开启：Turnip 编译器不生成前导代码，因为启用它时地面会闪烁。取消勾选以与其他版本的 Turnip 对比。对高通驱动无效。</string>
+    <string name="switch_prerotate">默认开启：画面在绘制时就已经按屏幕方向旋转好。关闭后由 Android 每帧旋转。适用于首次显示画面时重启或黑屏的手机。</string>
+    <string name="switch_fast_display">默认开启：游戏会请求屏幕的最高刷新率。关闭后，屏幕保持当前刷新率。</string>
     <string name="switch_checked_access">默认开启：由 Direct3D 移植的游戏（《刺客信条：影》）的着色器会在开头一次性读取对整个绘制都相同的数值，尽管每个数值各自都有缓冲区长度检查；其带检查的写入开销也更低。这可减轻显卡负担。取消勾选后着色器会按以前的方式重新构建。如果物体、光照或特效显示异常，请尝试关闭。</string>
     <string name="switch_clock_starved">速度测试：显卡在等待处理器时也可以运行在更高的频率。手机会更热，电池耗电更快。</string>
     <string name="switch_compress_mips">针对 Adreno 的速度测试：游戏计算着色器写入多种尺寸的图片（辉光、反射、用于遮挡视野外物体的深度）可以像 0.4.35 之前那样由显卡驱动压缩存储。请在相同位置对比开启和关闭时的 FPS，并留意是否有色块、灯光周围异常辉光以及闪烁或消失的物体。对 Mali 无效。</string>
